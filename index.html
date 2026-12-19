@@ -167,7 +167,7 @@ async function loadPatients(){
     state.patients=[...patients.values()].filter(p=>matches.has(p.id));
   }catch(e){
     if(e.name!=='AbortError'&&patientController===ctrl){state.error='The diabetes cohort could not be retrieved: '+e.message+'. Please retry.';ctrl.abort()}
-  }finally{if(patientController===ctrl){state.loading=false;render();if(new URLSearchParams(location.search).has('return')){restoreDirectory();history.replaceState(null,'',location.pathname+'?v=20261218-graphs')}}}
+  }finally{if(patientController===ctrl){state.loading=false;render();if(new URLSearchParams(location.search).has('return')){restoreDirectory();history.replaceState(null,'',location.pathname+'?v=20261219-vector-compatible')}}}
 }
 function filtered(){if(state.loading||state.error)return [];const q=$('name').value.trim().toLowerCase(),g=$('gender').value,ag=$('age').value,life=$('life').value,min=$('minAge').value===''?0:Number($('minAge').value),max=$('maxAge').value===''?130:Number($('maxAge').value);const result=state.patients.filter(p=>{const hay=[fullName(p),p.id,p.mrn,...p.name.flatMap(n=>[n.text,n.family,...(n.given||[])])].filter(Boolean).join(' ').toLowerCase(),a=ageOf(p);return (!q||hay.includes(q))&&(!g||(p.gender||'unknown')===g)&&(!ag||(ag==='custom'?a!==null&&a>=min&&a<=max:ageGroup(a)===ag))&&(!life||(life==='deceased'?isDeceased(p):!isDeceased(p)))&&state.matches.has(p.id)});const sort=$('sort').value;return result.sort((a,b)=>String(sort==='id'?a.id:sort==='gender'?a.gender||'zz':sort==='dob'?a.birthDate||'zz':fullName(a)).localeCompare(String(sort==='id'?b.id:sort==='gender'?b.gender||'zz':sort==='dob'?b.birthDate||'zz':fullName(b))))}
 function cell(row,value,cls){const td=document.createElement('td');td.textContent=value;if(cls)td.className=cls;row.append(td);return td}
@@ -204,7 +204,7 @@ function saveDirectory(){
 function restoreDirectory(){
   try{const saved=JSON.parse(sessionStorage.getItem(FILTER_KEY)||'null');if(!saved)return;for(const id of filterIds)if(typeof saved.filters?.[id]==='string')$(id).value=saved.filters[id];$('custom').hidden=$('age').value!=='custom';state.page=Math.max(1,Number(saved.page)||1);render();document.querySelector('.tablewrap').scrollTop=Math.max(0,Number(saved.scroll)||0)}catch(e){}
 }
-function openPatient(p){saveDirectory();history.replaceState(null,'',location.pathname+'?return=1&v=20261218-graphs');location.href='./patient.html?id='+encodeURIComponent(p.id)+'&v=20261218-graphs'}
+function openPatient(p){saveDirectory();history.replaceState(null,'',location.pathname+'?return=1&v=20261219-vector-compatible');location.href='./patient.html?id='+encodeURIComponent(p.id)+'&v=20261219-vector-compatible'}
 $('demo').onsubmit=e=>{e.preventDefault();state.page=1;closeDetail();render()};
 for(const id of ['name','gender','age','life','minAge','maxAge','sort'])$(id).addEventListener('input',()=>{$('custom').hidden=$('age').value!=='custom';state.page=1;closeDetail();render()});
 $('reset').onclick=()=>{$('demo').reset();$('custom').hidden=true;$('sort').value='name';state.page=1;closeDetail();render()};
@@ -223,3 +223,4 @@ async function startDirectory(){
 }
 startDirectory();
 </script></body></html>
+

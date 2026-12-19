@@ -93,14 +93,72 @@ function drawMiniCharts(){
   const bp=bpPairs().slice().reverse(),ldl=latestNumeric(CLINICAL_SERIES.lipid[0].codes,'mg/dL');
   // Do not combine LDL methods or units in a single trend.
   const ldlRows=ldl?state.labs.filter(r=>r.code===ldl.code&&r.unitKey===ldl.unitKey&&validPoint(r)).sort((a,b)=>dateValue(a.date)-dateValue(b.date)):[];
-  drawMini('bp',[{rows:bp.map(p=>p.sys),color:'#176e75'},{rows:bp.map(p=>p.dia),color:'#245bd6',dash:[5,4]}],'Blood pressure; systolic and diastolic paired readings');
-  drawMini('ldl',[{rows:ldlRows,color:'#176e75'}],'LDL cholesterol'+(ldl?' — '+ldl.label:''));
+  safeDrawMini('bp',[{rows:bp.map(p=>p.sys),color:'#176e75'},{rows:bp.map(p=>p.dia),color:'#245bd6',dash:[5,4]}],'Blood pressure; systolic and diastolic paired readings');
+  safeDrawMini('ldl',[{rows:ldlRows,color:'#176e75'}],'LDL cholesterol'+(ldl?' — '+ldl.label:''));
+}
+function safeDrawMini(prefix,sets,description){
+  try{drawMini(prefix,sets,description)}catch(error){
+    const box=$(prefix+'Box'),empty=$(prefix+'Empty'),legend=$(prefix+'Legend');
+    box.hidden=true;empty.hidden=false;legend.hidden=true;
+    empty.classList.add('error-state');
+    empty.textContent='Chart unavailable. The recorded measurements are still available in the tables.';
+    console.warn('Unable to render '+prefix+' chart:',error.message);
+  }
+}
+// Compatibility for previously cached patient pages with canvas chart elements.
+// The latest patient page uses SVG; older pages remain functional until refreshed.
+function drawCachedCanvasMini(c,box,sets,description){
+  const rows=sets.flatMap(s=>s.rows),w=box.clientWidth,h=box.clientHeight;
+  if(!rows.length||w<80||h<80)return;
+  const ctx=c.getContext('2d');if(!ctx)return;
+  const ratio=window.devicePixelRatio||1;
+  c.width=Math.round(w*ratio);c.height=Math.round(h*ratio);ctx.scale(c.width/w,c.height/h);
+  ctx.clearRect(0,0,w,h);ctx.font='14px system-ui';
+  const values=rows.map(r=>r.num),max=Math.max(...values),min=Math.min(...values);
+  const lo=Math.min(0,min),step=niceStep(Math.max(max*1.08-lo,1),4);
+  const lower=Math.floor(lo/step)*step,upper=Math.max(lower+step,Math.ceil(max*1.08/step)*step);
+  const ticks=[];for(let i=0;i<=Math.round((upper-lower)/step);i++)ticks.push(lower+i*step);
+  const dates=rows.map(r=>dateValue(r.date)),first=new Date(Math.min(...dates)).getUTCFullYear(),last=new Date(Math.max(...dates)).getUTCFullYear();
+  const x0=Math.max(50,Math.max(...ticks.map(t=>ctx.measureText(formatNumber(t)).width))+20),x1=w-18,y0=18,y1=h-40;
+  if(x1<=x0||y1<=y0)return;
+  const earliest=Math.min(...dates),latest=Math.max(...dates),single=first===last,pad=Math.max((latest-earliest)*.10,86400000);
+  const t0=single?earliest-pad:Date.UTC(first,0,1),t1=single?latest+pad:Date.UTC(last+1,0,1);
+  const xx=t=>x0+(t-t0)/(t1-t0)*(x1-x0),yy=v=>y1-(v-lower)/(upper-lower)*(y1-y0);
+  ctx.textAlign='right';ctx.textBaseline='middle';
+  for(const tick of ticks){const y=yy(tick);
+    ctx.strokeStyle='#e1e8f1';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();
+    ctx.fillStyle='#40586c';ctx.fillText(formatNumber(tick),x0-10,y);
+  }
+  ctx.textAlign='center';ctx.textBaseline='top';
+  const years=typeof yearTicks==='function'?yearTicks(first,last,x1-x0):[first,...(last===first?[]:[last])];
+  for(const year of years)ctx.fillText(String(year),single?(x0+x1)/2:xx((Date.UTC(year,0,1)+Date.UTC(year+1,0,1))/2),y1+10);
+  ctx.strokeStyle='#aebdcb';ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0,y1);ctx.lineTo(x1,y1);ctx.stroke();
+  for(const s of sets){
+    const points=s.rows.map(r=>({x:xx(dateValue(r.date)),y:yy(r.num)}));
+    if(!points.length)continue;
+    ctx.save();ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=1.9;ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash(s.dash||[]);
+    ctx.beginPath();for(const [i,p] of points.entries())i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);ctx.stroke();ctx.setLineDash([]);
+    const unique=[...new Map(points.map(p=>[p.x.toFixed(3)+'|'+p.y.toFixed(3),p])).values()];
+    for(const [i,p] of unique.entries()){
+      const nearby=[unique[i-1],unique[i+1]].filter(Boolean);
+      const radius=unique.length===1?4.2:Math.min(3.1,Math.min(...nearby.map(q=>Math.hypot(q.x-p.x,q.y-p.y)))*.36);
+      if(radius>=1.45){ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fill()}
+    }
+    ctx.restore();
+  }
+  c.setAttribute('aria-label',description+', '+(first===last?first:first+' to '+last)+'. Detailed measurements are available in the recorded measurements table.');
 }
 function drawMini(prefix,sets,description){
   const box=$(prefix+'Box'),empty=$(prefix+'Empty'),legend=$(prefix+'Legend'),c=$(prefix+'Chart');
   const rows=sets.flatMap(s=>s.rows);box.hidden=!rows.length;empty.hidden=!!rows.length;legend.hidden=!rows.length;
   empty.classList.toggle('error-state',!!state.errors.lab);
   if(!rows.length){empty.textContent=state.loading.lab?'Retrieving measurements…':state.errors.lab?'Unable to retrieve measurements.':'No matching finalized, dated measurements recorded.';return}
+  // Old HTML can outlive a deployment in a browser cache. Never call SVG
+  // helpers when the old canvas is still present.
+  if(typeof c.getContext==='function')return drawCachedCanvasMini(c,box,sets,description);
+  if(typeof beginVectorChart!=='function'){
+    box.hidden=true;empty.hidden=false;legend.hidden=true;empty.textContent='Refresh this page to load the updated charts.';return;
+  }
   const size=beginVectorChart(c,box);if(!size)return;
   const {w,h}=size;
   const values=rows.map(r=>r.num),max=Math.max(...values),min=Math.min(...values);
@@ -205,5 +263,6 @@ function renderPreventive(){
   }
   monitoringTable($('preventiveSummary'),['Preventive Care','Status','Last Recorded'],rows);
 }
+
 
 

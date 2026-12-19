@@ -77,7 +77,7 @@ main{max-width:1920px;margin:auto;padding:24px max(24px,4.2%) 36px}.topline{disp
 <body class="patient-dashboard">
 <header><div class="logo"><span class="logo-mark" aria-hidden="true"><span class="logo-drop"></span><span class="logo-pulse"></span></span><div class="brand-text"><span class="wordmark">Glyco<span>Atlas</span></span><span class="brand-description">Glycemic Trends, Clinical History, and Medication Review.</span></div></div></header>
 <main>
-<div class="topline"><a class="back" data-icon="back" href="./index.html?return=1&v=20261218-graphs">Back to Patient Directory</a></div>
+<div class="topline"><a class="back" data-icon="back" href="./index.html?return=1&v=20261219-vector-compatible">Back to Patient Directory</a></div>
 <div id="fatal" class="notice" hidden role="alert"></div><div id="dashboardSignIn" hidden style="margin:12px 0"><a class="back" href="./launch.html?v=clinician2">Sign In Again</a></div>
 <div id="workspace" hidden>
 <section class="panel" aria-label="Patient Information">
@@ -513,8 +513,9 @@ for(const [id,kind] of [['labFilter','lab'],['condSearch','cond'],['condStatus',
 async function loadType(type,kind){try{const records=await collect(type);if(kind==='lab'){state.rawObservations=records;state.labs=observationRecords(records);}else if(kind==='cond')state.conditions=records.sort((a,b)=>Number(b.clinicalStatus?.coding?.[0]?.code==='active')-Number(a.clinicalStatus?.coding?.[0]?.code==='active')||sortDate(a.onsetDateTime||a.recordedDate,b.onsetDateTime||b.recordedDate));else if(kind==='med')state.meds=records.sort((a,b)=>sortDate(a.authoredOn,b.authoredOn));else state[({procedure:'procedures',immunization:'immunizations',plan:'plans',goal:'goals'})[kind]]=records}catch(e){state.errors[kind]=e.message}finally{state.loading[kind]=false;if(kind==='lab'){metric('a1c','a1cValue','a1cMeta');metric('glucose','glucoseValue','glucoseMeta');buildSeries();renderMonitoring()}if(kind==='cond')renderConditionOverview();if(['cond','plan','goal'].includes(kind))renderManagement();if(['procedure','immunization','lab'].includes(kind))renderPreventive();renderTables()}}
 async function start(){try{({base:BASE}=await requireSmart());if(!/^[A-Za-z0-9.-]{1,64}$/.test(patientID))throw Error('Select a valid patient from the directory.');const p=await getJSON('/Patient/'+encodeURIComponent(patientID));if(p.resourceType!=='Patient'||p.id!==patientID)throw Error('Patient resource did not match.');renderIdentity(p);$('workspace').hidden=false;await Promise.all([loadType('Observation','lab'),loadType('Condition','cond'),loadType('MedicationRequest','med'),loadType('Procedure','procedure'),loadType('Immunization','immunization'),loadType('CarePlan','plan'),loadType('Goal','goal')])}catch(e){$('fatal').hidden=false;$('fatal').textContent='Patient dashboard unavailable: '+e.message;$('workspace').hidden=true;$('dashboardSignIn').hidden=false}}
 </script>
-<script src="./clinical.js?v=20261219-vector-trends"></script>
+<script src="./clinical.js?v=20261219-vector-compatible"></script>
 <script>start();</script>
 </body></html>
+
 
 
