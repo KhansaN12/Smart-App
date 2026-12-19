@@ -315,6 +315,22 @@ function yearTicks(firstYear,lastYear,plotWidth){
   if(years.at(-1)!==lastYear&&(lastYear-years.at(-1))>=step*.7)years.push(lastYear);
   return years;
 }
+// Use the actual observed date span for single-year histories. A single
+// timestamp is centered, and the year label is centered beneath that span.
+function chartTimeAxis(dates,x0,x1){
+  const earliest=Math.min(...dates),latest=Math.max(...dates);
+  const firstYear=new Date(earliest).getUTCFullYear(),lastYear=new Date(latest).getUTCFullYear();
+  const singleYear=firstYear===lastYear;
+  const pad=Math.max((latest-earliest)*0.10,86400000);
+  const t0=singleYear?earliest-pad:Date.UTC(firstYear,0,1);
+  const t1=singleYear?latest+pad:Date.UTC(lastYear+1,0,1);
+  const x=t=>x0+(t-t0)/(t1-t0)*(x1-x0);
+  const ticks=yearTicks(firstYear,lastYear,x1-x0).map(year=>({
+    year,
+    x:singleYear?(x0+x1)/2:x((Date.UTC(year,0,1)+Date.UTC(year+1,0,1))/2)
+  }));
+  return {firstYear,lastYear,x,ticks};
+}
 function hideChartSelection(){for(const id of ['chartTooltip','chartGuide','chartMarker'])$(id).hidden=true;selectedPoint=-1}
 function drawChart(){
   if(state.activeTab!=='glycemic')return;
@@ -328,15 +344,14 @@ function drawChart(){
   const dpr=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
   const ctx=c.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
   const values=rows.map(r=>r.num),scale=yScale(values,ref),dates=rows.map(r=>dateValue(r.date));
-  const firstYear=new Date(Math.min(...dates)).getUTCFullYear(),lastYear=new Date(Math.max(...dates)).getUTCFullYear();
-  const t0=Date.UTC(firstYear,0,1),t1=Date.UTC(lastYear+1,0,1);
   ctx.font='14px system-ui';const decimals=Math.min(7,Math.max(0,-Math.floor(Math.log10(scale.step))+1));
   const tickFmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:decimals});
   const labelWidth=Math.max(...scale.ticks.map(v=>ctx.measureText(tickFmt.format(v)).width));
   const x0=Math.max(50,labelWidth+21),x1=w-21,y0=20,y1=h-43;
   if(x1<=x0||y1<=y0)return;
   plotBounds={x0,x1,y0,y1};
-  const xx=t=>x0+(t-t0)/(t1-t0)*(x1-x0),yy=v=>y1-(v-scale.lo)/(scale.hi-scale.lo)*(y1-y0);
+  const {firstYear,lastYear,x:xx,ticks:timeTicks}=chartTimeAxis(dates,x0,x1);
+  const yy=v=>y1-(v-scale.lo)/(scale.hi-scale.lo)*(y1-y0);
   // Reference shading extends from the diagnostic cutoff to the top of the chart.
   // Shading represents a diagnostic reference, not a determination of the individual patient’s diagnosis.
   if(ref){
@@ -346,9 +361,8 @@ function drawChart(){
   // Subtle, evenly spaced horizontal grid lines and clearly labeled numeric scale.
   ctx.font='14px system-ui';ctx.textBaseline='middle';ctx.textAlign='right';
   for(const v of scale.ticks){const y=yy(v);ctx.strokeStyle='#e1e8f1';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();ctx.fillStyle='#4d6179';ctx.fillText(tickFmt.format(v),x0-11,y)}
-  const years=yearTicks(firstYear,lastYear,x1-x0);
   ctx.textAlign='center';ctx.textBaseline='top';
-  for(const year of years){const x=xx(Date.UTC(year,0,1));ctx.fillStyle='#4d6179';ctx.fillText(String(year),Math.max(x0,Math.min(x1,x)),y1+11)}
+  for(const tick of timeTicks){ctx.fillStyle='#4d6179';ctx.fillText(String(tick.year),tick.x,y1+11)}
   if(ref){
     ctx.save();ctx.setLineDash([7,5]);ctx.strokeStyle='#9b6a10';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,yy(ref.diagnostic));ctx.lineTo(x1,yy(ref.diagnostic));ctx.stroke();
     ctx.restore();
@@ -423,6 +437,7 @@ for(const [id,kind] of [['labFilter','lab'],['condSearch','cond'],['condStatus',
 async function loadType(type,kind){try{const records=await collect(type);if(kind==='lab'){state.rawObservations=records;state.labs=observationRecords(records);}else if(kind==='cond')state.conditions=records.sort((a,b)=>Number(b.clinicalStatus?.coding?.[0]?.code==='active')-Number(a.clinicalStatus?.coding?.[0]?.code==='active')||sortDate(a.onsetDateTime||a.recordedDate,b.onsetDateTime||b.recordedDate));else if(kind==='med')state.meds=records.sort((a,b)=>sortDate(a.authoredOn,b.authoredOn));else state[({procedure:'procedures',immunization:'immunizations',plan:'plans',goal:'goals'})[kind]]=records}catch(e){state.errors[kind]=e.message}finally{state.loading[kind]=false;if(kind==='lab'){metric('a1c','a1cValue','a1cMeta');metric('glucose','glucoseValue','glucoseMeta');buildSeries();renderMonitoring()}if(kind==='cond')renderConditionOverview();if(['cond','plan','goal'].includes(kind))renderManagement();if(['procedure','immunization','lab'].includes(kind))renderPreventive();renderTables()}}
 async function start(){try{({base:BASE}=await requireSmart());if(!/^[A-Za-z0-9.-]{1,64}$/.test(patientID))throw Error('Select a valid patient from the directory.');const p=await getJSON('/Patient/'+encodeURIComponent(patientID));if(p.resourceType!=='Patient'||p.id!==patientID)throw Error('Patient resource did not match.');renderIdentity(p);$('workspace').hidden=false;await Promise.all([loadType('Observation','lab'),loadType('Condition','cond'),loadType('MedicationRequest','med'),loadType('Procedure','procedure'),loadType('Immunization','immunization'),loadType('CarePlan','plan'),loadType('Goal','goal')])}catch(e){$('fatal').hidden=false;$('fatal').textContent='Patient dashboard unavailable: '+e.message;$('workspace').hidden=true;$('dashboardSignIn').hidden=false}}
 </script>
-<script src="./clinical.js?v=20261218-graphs"></script>
+<script src="./clinical.js?v=20261219-year-axis"></script>
 <script>start();</script>
 </body></html>
+
