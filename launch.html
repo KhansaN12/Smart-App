@@ -3,21 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | SMART Patient App</title>
+  <title>Clinician Sign-in | GlycoAtlas</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
 </head>
 <body>
   <main>
-    <h1>Starting patient sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
+    <h1>Starting clinician sign-in…</h1>
+    <p>You are leaving this page for the SMART sandbox. Choose a fictional practitioner, then approve the requested read-only FHIR scopes.</p>
     <p id="error"></p>
   </main>
   <script>
-    // Patient standalone against the SMART Health IT R4 sandbox.
-    // The sandbox reads the "/sim/..." segment and shows a patient login
-    // because the launch type is patient-standalone (the 3 below).
-    // A different iss on the query string wins, so the SMART Launcher can
-    // still start this same page.
+    // Provider Standalone Launch (2) against the SMART Health IT R4 sandbox.
+    // Reset the directory filters for each new authorization session.
+    try { sessionStorage.removeItem('glycoatlas.directory.filters.v1'); } catch (e) {}
     var launchOptions = [
       2, "", "", "AUTO",
       0, 0, 0,
@@ -34,19 +32,19 @@
     FHIR.oauth2.authorize({
       // Public client. The sandbox does not require a registered secret.
       clientId: "my_web_app",
-      // launch/patient asks the sandbox to pick the patient during sign-in.
-scope: [
-  "openid",
-  "fhirUser",
-  "user/Patient.read",
-  "user/Condition.read",
-  "user/Observation.read",
-  "user/MedicationRequest.read",
-  "user/Procedure.read",
-  "user/Immunization.read",
-  "user/CarePlan.read",
-  "user/Goal.read"
-].join(" "),
+      // User-level read scopes; no patient is selected at login.
+      scope: [
+        "openid",
+        "fhirUser",
+        "user/Patient.read",
+        "user/Condition.read",
+        "user/Observation.read",
+        "user/MedicationRequest.read",
+        "user/Procedure.read",
+        "user/Immunization.read",
+        "user/CarePlan.read",
+        "user/Goal.read"
+      ].join(" "),
       // Must be this app's index.html. fhir-client turns the relative URL
       // into the full GitHub Pages URL before sending it.
       redirectUri: "index.html",

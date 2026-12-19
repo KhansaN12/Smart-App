@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlycoAtlas | Patient Dashboard</title>
+<meta name="referrer" content="no-referrer">
+<style>
+:root{font:16px/1.5 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:#182b46;background:#f0f4fa;--navy:#132b4b;--blue:#245bd6;--teal:#087f80;--muted:#61748a;--line:#d9e3ef;--wash:#f3f7fb}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,a,select,input{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4384ff}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}a{color:#245bd6;text-decoration:none}a:hover{text-decoration:underline}[hidden]{display:none!important}
+header{background:var(--navy);border-bottom:3px solid #168f90;min-height:83px;padding:14px max(24px,4.2%);display:flex;align-items:center}.logo{display:flex;align-items:center;gap:13px;color:white}.logo-mark{width:44px;height:44px;flex:0 0 44px;position:relative;border-radius:13px;background:linear-gradient(145deg,#2f6ae1,#146f9e 65%,#0b9290);box-shadow:inset 0 0 0 1px #ffffff38,0 4px 10px #071d3340}.logo-drop{position:absolute;width:23px;height:23px;left:10.5px;top:12px;background:#fff;border-radius:2px 75% 75% 75%;transform:rotate(45deg)}.logo-pulse{position:absolute;width:20px;height:12px;left:12px;top:18px;background:#126e98;clip-path:polygon(0 45%,25% 45%,40% 8%,57% 85%,70% 45%,100% 45%,100% 65%,78% 65%,56% 100%,39% 38%,33% 65%,0 65%)}.brand-text{display:flex;flex-direction:column;gap:4px;line-height:1}.wordmark{font-size:27px;letter-spacing:-.8px;font-weight:770}.wordmark span{color:#a8e7dc}.brand-description{font-size:13px;font-weight:500;letter-spacing:.05em;line-height:1.25;color:#d2dff0}
+main{max-width:1920px;margin:auto;padding:24px max(24px,4.2%) 36px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px}.back{display:inline-flex;align-items:center;gap:9px;font-weight:680;font-size:14px;border:1px solid #cddbef;background:#fff;border-radius:9px;padding:9px 14px;color:#1f4da6}.back:hover{background:#eaf1ff;text-decoration:none}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 14px #2239620a;min-width:0}
+/* Patient identity: compact clinical banner, with the most important identifiers first. */
+.patient-banner{padding:21px 26px 22px;display:flex;align-items:flex-start;gap:18px;border-top:3px solid #168f90}
+.avatar{width:56px;height:56px;border-radius:50%;background:#e1ecff;color:#2454af;display:grid;place-items:center;font-size:20px;font-weight:770;flex:0 0 56px;margin-top:2px}
+.patient-title{min-width:0;flex:1}.patient-name-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.patient-title h1{font-size:26px;letter-spacing:-.5px;line-height:1.25;margin:0;color:#182b46;overflow-wrap:anywhere}
+.patient-title p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.badge{display:inline-block;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:680;line-height:1.3;background:#edf2f8;color:#485c77}.badge.deceased{background:#b42318;color:white;font-size:13px}.badge.active{background:#dff4ed;color:#11654d}.badge.resolved{background:#edf1f7;color:#4d5e72}.badge.other{background:#eaf1ff;color:#244c94}
+/* A single readable, responsive metadata line; complete values wrap rather than truncate. */
+.identity{display:flex;flex-wrap:wrap;align-items:baseline;gap:9px 18px;margin:10px 0 0;padding:0;min-width:0}
+.identity div{display:flex;gap:5px;align-items:baseline;min-width:0;max-width:100%;flex:0 0 auto;line-height:1.5}
+.identity dt{font-size:14px;font-weight:500;color:#53677e;white-space:nowrap}.identity dt:after{content:":"}
+.identity dd{font-size:14px;font-weight:620;color:#182b46;margin:0;min-width:0;overflow-wrap:anywhere}
+.identity .address-field,.identity .provider-field{flex:0 1 auto}
+.navtabs{display:flex;align-items:stretch;gap:8px;margin:20px 0;background:white;border:1px solid var(--line);border-radius:11px;padding:5px;overflow-x:auto}.navtabs button{white-space:nowrap;flex:1;min-width:max-content;border:0;background:transparent;color:#536982;padding:12px 18px;border-radius:7px;font-size:15px;font-weight:650}.navtabs button[aria-selected=true]{background:var(--blue);color:white;box-shadow:0 2px 6px #204cad20}.navtabs button:hover:not([aria-selected=true]){background:#edf3ff}
+.sectiontitle{margin:0;font-size:22px;letter-spacing:-.45px;line-height:1.3}.sectionhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;flex-wrap:wrap}.sectionhead p{font-size:14px;color:var(--muted);margin:3px 0 0}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}.metric{padding:20px 22px}.metric h3{font-size:15px;font-weight:660;margin:0 0 9px;color:#435875}.metric .measure{font-size:33px;font-weight:740;letter-spacing:-.8px;color:#17365e;line-height:1.25;overflow-wrap:anywhere}.metric .unit{font-size:17px;font-weight:570;color:#405777;margin-left:5px}.metric .meta{font-size:13px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}.metric .unavailable{font-size:18px;color:#58708c;font-weight:620}
+.chartpanel{padding:20px 22px;margin-bottom:18px}.chartctl{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);max-width:100%}select,input[type=search]{border:1px solid #cdd8e7;border-radius:8px;background:white;padding:9px 11px;color:#243b58;min-width:0;font-size:14px}select{max-width:100%}.chartctl select{max-width:min(410px,100%)}/* Data chart: generous plot space, visible units and accessible point navigation. */
+.chartbox{height:340px;width:100%;position:relative;margin-top:10px;border:1px solid #e2e9f1;border-radius:10px;background:#fff}
+.chartbox canvas{width:100%;height:100%;display:block;border-radius:10px;cursor:crosshair}
+.chartbox canvas:focus-visible{outline:3px solid #245bd6;outline-offset:3px}
+.chart-tooltip{position:absolute;pointer-events:none;z-index:3;background:#132b4b;color:white;border-radius:9px;padding:10px 13px;box-shadow:0 4px 13px #0a244830;font-size:14px;line-height:1.5;max-width:calc(100% - 16px);overflow-wrap:anywhere}
+.chart-tooltip strong{display:block;font-size:17px}.chart-tooltip span{display:block;color:#d6e3f4;font-size:13px}
+.chart-guide{position:absolute;z-index:1;width:1px;background:#7c99af;pointer-events:none;opacity:.8}
+.chart-marker{position:absolute;z-index:2;width:13px;height:13px;border:3px solid #fff;border-radius:50%;background:#087f80;box-shadow:0 0 0 2px #087f80;transform:translate(-50%,-50%);pointer-events:none}
+.chart-reference{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:12px 0 0;color:#455a73;font-size:13px;line-height:1.5}
+.reference-item{display:flex;align-items:center;gap:7px}.reference-item a{color:#334d69;text-decoration:underline;text-underline-offset:3px}
+.ref-swatch{width:22px;height:12px;border-radius:3px;display:inline-block;flex:0 0 22px}
+.ref-diagnosis{background:#fff4da;border-bottom:2px dashed #9b6a10}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.empty-state{border:1px dashed #d4dfeb;background:#f7f9fd;border-radius:9px;padding:24px 18px;text-align:center;color:#5a6d86;font-size:15px}.error-state{color:#9b2e22;border-color:#f2c8bd;background:#fff5f1}.table-panel{overflow:hidden}.table-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 22px}.table-heading h2{font-size:18px;margin:0}.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tools input{min-width:180px}.table-wrap{overflow-x:auto;max-height:530px;scrollbar-width:thin}table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;min-width:690px}th{position:sticky;top:0;z-index:1;background:#edf3fa;color:#3e5370;font-size:13px;font-weight:670;white-space:nowrap}td,th{padding:13px 18px;border-bottom:1px solid #e8edf4;vertical-align:top}td{font-size:14px;color:#344b67;overflow-wrap:anywhere}td:first-child{min-width:215px}tbody tr:nth-child(even){background:#fbfcfe}tbody tr:last-child td{border-bottom:0}.result-name{font-weight:650;color:#243f61}.muted{font-size:12px;color:var(--muted);display:block;margin-top:3px}.empty-cell{text-align:center;padding:26px}.table-footer{padding:14px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--muted)}.outline{border:1px solid #cddbef;border-radius:8px;background:#fff;color:#2454a7;padding:7px 11px;font-size:13px;font-weight:650}.outline:hover:not(:disabled){background:#eaf1ff}.notice{padding:13px 17px;border-radius:9px;background:#fff3e9;color:#935020;border:1px solid #f3d8c3;margin-bottom:14px;font-size:14px}footer{color:#75869e;font-size:12px;margin-top:22px}
+@media(max-width:900px){.identity{gap:8px 14px}.chartctl{flex-wrap:wrap}.chartctl select{width:100%}}@media(max-width:600px){main{padding:16px 15px 24px}.patient-banner{padding:18px 16px;gap:12px}.avatar{width:38px;height:38px;flex-basis:38px;font-size:16px}.patient-title h1{font-size:21px}.identity{gap:7px 12px}.identity div{flex:0 1 auto;flex-wrap:wrap}.identity .address-field,.identity .provider-field{flex:1 1 100%}.metrics{grid-template-columns:1fr;gap:11px}.metric,.chartpanel{padding:16px}.navtabs{margin:14px 0;gap:4px}.navtabs button{padding:10px 12px;font-size:13px}.table-heading{padding:16px}.table-footer{padding:12px 14px;flex-wrap:wrap}.wordmark{font-size:24px}.brand-description{font-size:12px}.chartbox{height:285px}}
+
+/* Integrated clinical overview */
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.metric{padding:18px 20px}.metric .measure{font-size:clamp(24px,2.2vw,33px)}.metric .unit{white-space:nowrap;font-size:14px}
+.metric .meta{font-size:14px;line-height:1.4}.metric h3{font-size:15px}
+.trend-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:18px}
+.trend-grid .chartpanel{margin-bottom:0;min-width:0;padding:18px}
+.trend-grid .chartbox{height:250px}.trend-grid .sectiontitle{font-size:18px;letter-spacing:-.2px}
+.trend-grid .chartctl{width:100%;justify-content:space-between}.trend-grid select{width:100%;min-width:0;max-width:270px}
+.mini-title{font-size:18px;margin:0 0 7px;letter-spacing:-.25px}.mini-caption{font-size:13px;color:var(--muted);margin:6px 0 0}
+.mini-chart{height:250px}.mini-chart canvas{cursor:default}.mini-line{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.clinical-group{padding:20px 22px;min-width:0}.clinical-group h2{font-size:19px;line-height:1.3;margin:0 0 14px;letter-spacing:-.25px}.clinical-group h3{font-size:15px;color:#435875;margin:18px 0 6px}
+.clinical-group h3:first-of-type{margin-top:0}.compact-table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed}
+.compact-table th{position:static;background:transparent;color:#53677e;font-size:13px;white-space:normal}.compact-table th,.compact-table td{padding:10px 8px}.compact-table td{font-size:14px;color:#1b365a}
+.compact-table td:first-child{min-width:0;font-weight:650;width:36%}.compact-table th:first-child{width:36%}.compact-table td .muted{font-size:12px;line-height:1.45}.compact-table tbody tr:nth-child(even){background:transparent}.compact-table td:last-child{overflow-wrap:anywhere}
+.compact-list{display:grid;gap:0}.compact-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:12px;border-bottom:1px solid #e8edf4;padding:10px 0}.compact-line:last-child{border:0}.compact-line > :last-child{text-align:right;overflow-wrap:anywhere}.compact-line strong{font-size:14px}.compact-line .muted{font-size:12px}
+.subtle{font-size:13px;color:var(--muted);margin:8px 0 0}.label-soft{font-size:14px;color:#506680}
+.panel-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.panel-actions h2{margin:0}
+.plan-card{padding:18px;border:1px solid var(--line);border-radius:10px;background:#fbfdff;margin:12px 0}.plan-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.plan-heading h3{font-size:17px;color:#182b46;margin:0}
+.plan-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;margin-top:14px}.plan-list{display:grid;gap:10px}.plan-item{background:white;border:1px solid #dfe8f0;border-radius:8px;padding:10px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;font-size:14px}.plan-item .badge{flex:none}
+.badge.in-progress{background:#fff0d6;color:#81571d}.badge.diabetes{background:#def2f0;color:#14615c}.record-group{margin-top:18px}.record-group h3{font-size:15px;margin:0 0 8px}.record-group ul{list-style:none;margin:0;padding:0}.record-group li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #e8edf4;font-size:14px}
+@media(max-width:1250px){.trend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-grid>.chartpanel:first-child{grid-column:1/-1}.trend-grid .chartbox{height:285px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.group-grid{grid-template-columns:1fr}.plan-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.trend-grid{grid-template-columns:1fr}.trend-grid>.chartpanel:first-child{grid-column:auto}.trend-grid .chartbox{height:270px}.metric{padding:13px}.metric .measure{font-size:24px}.metric .meta{font-size:12px}.clinical-group{padding:16px}.plan-card{padding:12px}.compact-table td,.compact-table th{padding:8px 5px}}
+</style><link rel="stylesheet" href="./design.css?v=20261218-graphs"></head>
+<body class="patient-dashboard">
+<header><div class="logo"><span class="logo-mark" aria-hidden="true"><span class="logo-drop"></span><span class="logo-pulse"></span></span><div class="brand-text"><span class="wordmark">Glyco<span>Atlas</span></span><span class="brand-description">Glycemic Trends, Clinical History, and Medication Review.</span></div></div></header>
+<main>
+<div class="topline"><a class="back" data-icon="back" href="./index.html?return=1&v=20261218-graphs">Back to Patient Directory</a></div>
+<div id="fatal" class="notice" hidden role="alert"></div><div id="dashboardSignIn" hidden style="margin:12px 0"><a class="back" href="./launch.html?v=clinician2">Sign In Again</a></div>
+<div id="workspace" hidden>
+<section class="panel" aria-label="Patient Information">
+<div class="patient-banner">
+<div id="avatar" class="avatar" aria-hidden="true">—</div>
+<div class="patient-title">
+  <div class="patient-name-row"><h1 id="patientName">Loading Patient…</h1><span id="deceased" class="badge deceased" hidden>Deceased</span><span id="diabetesBadge" class="badge diabetes" hidden></span></div>
+  <p id="patientMeta" role="status">Retrieving patient information…</p>
+  <dl class="identity" id="identity" hidden></dl>
+</div>
+</div>
+</section>
+<nav class="navtabs" role="tablist" aria-label="Patient Dashboard Sections">
+<button id="tabGlycemic" data-icon="activity" role="tab" aria-controls="glycemic" aria-selected="true">Clinical Monitoring</button>
+<button id="tabHistory" data-icon="history" role="tab" aria-controls="history" aria-selected="false" tabindex="-1">Clinical History</button>
+<button id="tabMedications" data-icon="plan" role="tab" aria-controls="medications" aria-selected="false" tabindex="-1">Diabetes Management</button>
+</nav>
+<section id="glycemic" role="tabpanel" aria-labelledby="tabGlycemic">
+<div class="sectionhead"><h2 class="sectiontitle icon-heading" data-icon="activity">Clinical Overview</h2></div>
+<div class="metrics" id="metrics">
+<article class="panel metric"><h3 data-icon="drop">Latest HbA1c</h3><div id="a1cValue" aria-describedby="a1cMeta" class="measure unavailable">Loading…</div><div id="a1cMeta" class="sr-only"></div></article>
+<article class="panel metric"><h3 data-icon="glucose">Latest Blood Glucose</h3><div id="glucoseValue" aria-describedby="glucoseMeta" class="measure unavailable">Loading…</div><div id="glucoseMeta" class="sr-only"></div></article>
+<article class="panel metric"><h3 data-icon="heart">Latest Blood Pressure</h3><div id="bpValue" aria-describedby="bpMeta" class="measure unavailable">Loading…</div><div id="bpMeta" class="sr-only"></div></article>
+<article class="panel metric"><h3 data-icon="lipid">Latest LDL Cholesterol</h3><div id="ldlValue" aria-describedby="ldlMeta" class="measure unavailable">Loading…</div><div id="ldlMeta" class="sr-only"></div></article>
+</div>
+<div class="sectionhead"><h2 class="sectiontitle icon-heading" data-icon="chart">Historical Trends</h2></div><div class="trend-grid">
+<section class="panel chartpanel" aria-label="Laboratory Trends"><div class="sectionhead"><h3 class="sectiontitle" id="chartTitle">Measurement History</h3><label class="chartctl"><span class="sr-only">Measurement</span><select id="series" disabled><option>Loading…</option></select></label></div>
+<div id="chartEmpty" class="empty-state" role="status">Retrieving measurements…</div><div id="chartBox" class="chartbox" hidden><canvas id="chart" role="img" tabindex="0" aria-label="Historical laboratory results" aria-describedby="chartReference chartHelp"></canvas><div id="chartGuide" class="chart-guide" hidden></div><div id="chartMarker" class="chart-marker" hidden></div><div id="chartTooltip" class="chart-tooltip" hidden aria-hidden="true"></div></div><div class="chart-reference" id="chartReference" hidden></div><span id="chartHelp" class="sr-only">Focus the chart and use the left and right arrow keys to review recorded measurements, or Home and End for the first and last result. The complete results are available in the table.</span><span id="chartAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
+</section>
+<section class="panel chartpanel" aria-label="Blood Pressure Trends"><h3 class="mini-title icon-heading" data-icon="heart">Blood Pressure (mmHg)</h3><div id="bpEmpty" class="empty-state" role="status">Retrieving measurements…</div><div class="chartbox mini-chart" id="bpBox" hidden><canvas id="bpChart" role="img" aria-label="Systolic and diastolic blood pressure history"></canvas></div><p id="bpLegend" class="mini-caption" hidden><span class="mini-line" style="background:#176e75"></span>Systolic &nbsp; <span class="mini-line" style="background:#245bd6"></span>Diastolic (dashed)</p></section>
+<section class="panel chartpanel" aria-label="LDL Cholesterol Trends"><h3 class="mini-title icon-heading" data-icon="lipid">LDL Cholesterol (mg/dL)</h3><div id="ldlEmpty" class="empty-state" role="status">Retrieving measurements…</div><div class="chartbox mini-chart" id="ldlBox" hidden><canvas id="ldlChart" role="img" aria-label="LDL cholesterol history"></canvas></div><span id="ldlLegend" class="sr-only" hidden>Detailed measurements in the recorded measurements table.</span></section>
+</div>
+<div class="sectionhead"><h2 class="sectiontitle icon-heading" data-icon="lab">Laboratory Monitoring</h2></div>
+<div class="group-grid">
+  <section class="panel clinical-group" aria-label="Kidney function"><h2 class="icon-heading" data-icon="kidney">Kidney Function</h2><div id="renalSummary" aria-live="polite">Retrieving results…</div></section>
+  <section class="panel clinical-group" aria-label="Lipid profile"><h2 class="icon-heading" data-icon="lipid">Lipid Profile</h2><div id="lipidSummary" aria-live="polite">Retrieving results…</div></section>
+</div>
+<div class="sectionhead"><h2 class="sectiontitle icon-heading" data-icon="shield">Health &amp; Preventive Monitoring</h2></div>
+<div class="group-grid">
+  <section class="panel clinical-group" aria-label="Physical measurements and smoking status"><h2 class="icon-heading" data-icon="scale">Physical Measurements &amp; Smoking</h2><div id="physicalSummary">Retrieving results…</div></section>
+  <section class="panel clinical-group" aria-label="Preventive care and immunizations"><h2 class="icon-heading" data-icon="shield">Preventive Care &amp; Immunizations</h2><div id="preventiveSummary" aria-live="polite">Retrieving records…</div></section>
+</div>
+<section class="panel table-panel" aria-label="Recorded Monitoring Results"><div class="table-heading"><h2 class="icon-heading" data-icon="list">Recorded Measurements</h2><div class="tools"><label for="labFilter" class="muted">Measurement</label><select id="labFilter"><option value="">All Measurements</option><option value="a1c">HbA1c</option><option value="glucose">Glucose</option><option value="bp">Blood Pressure</option><option value="lipid">Lipid Profile</option><option value="renal">Kidney Function</option><option value="physical">Physical Measurements</option><option value="smoking">Smoking Status</option></select></div></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Measurement Date</th><th scope="col">Status</th></tr></thead><tbody id="labRows"><tr><td colspan="4" class="empty-cell">Loading measurements…</td></tr></tbody></table></div><div class="table-footer" id="labFooter"></div></section>
+</section>
+<section id="history" role="tabpanel" aria-labelledby="tabHistory" hidden>
+<div class="sectionhead"><div><h2 class="sectiontitle icon-heading" data-icon="history">Clinical History</h2></div></div><div class="category-filters" id="conditionGroups" role="group" aria-label="Filter recorded conditions by category">Retrieving conditions…</div>
+<section class="panel table-panel"><div class="table-heading"><h2 class="icon-heading" data-icon="list">Recorded Conditions</h2><div class="tools"><input type="search" id="condSearch" aria-label="Search recorded conditions" placeholder="Search conditions"><input type="hidden" id="condGroup" value=""><select id="condStatus" aria-label="Condition status"><option value="">All Statuses</option><option value="active">Active</option><option value="resolved">Resolved</option><option value="inactive">Inactive</option><option value="remission">Remission</option><option value="unknown">Not Recorded</option></select></div></div><div class="table-wrap"><table><thead><tr><th scope="col">Condition</th><th scope="col">Clinical Status</th><th scope="col">Onset Date</th><th scope="col">Recorded Date</th></tr></thead><tbody id="condRows"><tr><td colspan="4" class="empty-cell">Loading conditions…</td></tr></tbody></table></div><div class="table-footer" id="condFooter"></div></section>
+</section>
+<section id="medications" role="tabpanel" aria-labelledby="tabMedications" hidden>
+<div class="sectionhead"><div><h2 class="sectiontitle icon-heading" data-icon="plan">Diabetes Management</h2></div></div><section class="care-plan-section" aria-label="Care Plans and Goals"><div id="carePlanCards" aria-live="polite">Retrieving care plans…</div></section><div class="sectionhead"><div><h2 class="sectiontitle icon-heading" data-icon="pill">Medication Review</h2></div></div>
+<section class="panel table-panel"><div class="table-heading"><h2 class="icon-heading" data-icon="list">Medication Orders</h2><div class="tools"><input type="search" id="medSearch" aria-label="Search medications" placeholder="Search medications"><select id="medGroup" aria-label="Medication linkage"><option value="">All Medications</option><option value="diabetes">Linked to Diabetes</option><option value="other">Other / No Diabetes Link</option></select><select id="medStatus" aria-label="Prescription status"><option value="">All Statuses</option><option value="active">Active</option><option value="completed">Completed</option><option value="stopped">Stopped</option><option value="cancelled">Cancelled</option><option value="on-hold">On Hold</option><option value="draft">Draft</option><option value="unknown">Unknown</option></select></div></div><div class="table-wrap"><table><thead><tr><th scope="col">Medication</th><th scope="col">Dosage / Instructions</th><th scope="col">Authored Date</th><th scope="col">Status</th></tr></thead><tbody id="medRows"><tr><td colspan="4" class="empty-cell">Loading medication requests…</td></tr></tbody></table></div><div class="table-footer" id="medFooter"></div></section>
+</section>
+</div>
+<footer>SMART on FHIR R4 synthetic sandbox · Read-only educational prototype. Only records returned by the sandbox are shown. Missing records do not establish an absence of disease, tests, or treatment.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+<script src="./smart.js?v=1"></script>
+<script src="./ui.js?v=20261218-graphs"></script>
+<script>
+let BASE;
+const $=id=>document.getElementById(id);
+const patientID=new URLSearchParams(location.search).get('id')||'';
+const state={labs:[],conditions:[],meds:[],procedures:[],immunizations:[],plans:[],goals:[],loading:{lab:true,cond:true,med:true,procedure:true,immunization:true,plan:true,goal:true},errors:{},pages:{lab:1,cond:1,med:1},activeTab:'glycemic'};
+const PAGE_SIZE=20;
+const LOINC_MAP={'4548-4':['a1c','HbA1c'],'17856-6':['a1c','HbA1c (HPLC)'],'59261-8':['a1c','HbA1c (IFCC)'],'2339-0':['glucose','Glucose, Blood'],'2345-7':['glucose','Glucose, Serum or Plasma'],'1558-6':['glucose','Fasting Glucose, Serum or Plasma'],'41653-7':['glucose','Glucose, Capillary Blood'],'15074-8':['glucose','Glucose, Blood (Molar Concentration)'],'14749-6':['glucose','Glucose, Serum or Plasma (Molar Concentration)'],
+'8480-6':['bp','Systolic Blood Pressure'],'8462-4':['bp','Diastolic Blood Pressure'],
+'18262-6':['lipid','LDL Cholesterol (Direct)'],'13457-7':['lipid','LDL Cholesterol (Calculated)'],'2089-1':['lipid','LDL Cholesterol'],'2085-9':['lipid','HDL Cholesterol'],'2093-3':['lipid','Total Cholesterol'],'2571-8':['lipid','Triglycerides'],
+'38483-4':['renal','Creatinine, Blood'],'2160-0':['renal','Creatinine, Serum or Plasma'],'33914-3':['renal','eGFR'],'62238-1':['renal','eGFR (CKD-EPI)'],'48642-3':['renal','eGFR (MDRD)'],'98979-8':['renal','eGFR (2021 CKD-EPI)'],'14959-1':['renal','Urine Albumin/Creatinine Ratio'],'9318-7':['renal','Urine Albumin/Creatinine Ratio'],'6299-2':['renal','Urea Nitrogen, Blood'],'3094-0':['renal','Urea Nitrogen, Serum or Plasma'],
+'29463-7':['physical','Body Weight'],'8302-2':['physical','Body Height'],'39156-5':['physical','Body Mass Index'],'72166-2':['smoking','Smoking Status']};
+function el(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x}
+function titlecase(s){return String(s||'').replace(/(^|[ -])([a-z])/g,(_,p,c)=>p+c.toUpperCase())}
+function concept(c){return c?.text||c?.coding?.find(x=>x.display)?.display||c?.coding?.[0]?.code||''}
+function codeLabel(c){const k=c?.coding?.find(x=>x.code);return k?k.code:''}
+function patientRef(r){return ((r.subject||r.patient)?.reference||'').match(/(?:^|\/)Patient\/([^/]+)(?:\/_history\/[^/]+)?$/)?.[1]||null}
+function fullName(p){const n=(p.name||[]).find(n=>n.use==='official')||p.name?.[0];return n?.text||[...(n?.given||[]),n?.family,...(n?.suffix||[])].filter(Boolean).join(' ')||'Name not recorded'}
+function isDeceased(p){return p.deceasedBoolean===true||!!p.deceasedDateTime}
+function ageOf(p){if(!/^\d{4}-\d{2}-\d{2}$/.test(p.birthDate||'')||isDeceased(p)&&!p.deceasedDateTime)return null;const [y,m,d]=p.birthDate.split('-').map(Number),end=p.deceasedDateTime?new Date(p.deceasedDateTime.slice(0,10)+'T00:00:00Z'):new Date();if(!Number.isFinite(end.getTime()))return null;let age=end.getUTCFullYear()-y;if(end.getUTCMonth()+1<m||end.getUTCMonth()+1===m&&end.getUTCDate()<d)age--;return age>=0?age:null}
+function dateValue(v){if(!v)return null;const s=String(v);if(!/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(s))return null;const t=Date.parse(s);return Number.isFinite(t)?t:null}
+function dateDisplay(v){if(!v)return 'Not recorded';return String(v).match(/^\d{4}-\d{2}-\d{2}/)?.[0]||String(v)}
+function sortDate(a,b){return (dateValue(b)||0)-(dateValue(a)||0)}
+async function getJSON(path){return smartRead(path)}
+async function collect(type){const path=type+'?'+new URLSearchParams({patient:patientID,_count:'250'});let next=fhirURL(path,BASE),visit=new Set(),found=new Map();while(next){if(visit.has(next.href))throw Error('Repeated pagination link');visit.add(next.href);const b=await getJSON(next.href);if(b.resourceType!=='Bundle')throw Error('Expected FHIR search bundle');for(const e of b.entry||[]){const r=e.resource;if(r?.resourceType===type&&r.id&&patientRef(r)===patientID)found.set(r.id,r)}const l=(b.link||[]).find(x=>x.relation==='next');next=l?new URL(l.url,next):null}return [...found.values()]}
+function currentAddress(p){
+  const all=(p.address||[]).filter(a=>a.use!=='old'&&(a.text||a.line?.length||a.city||a.state||a.postalCode||a.country||a.district));
+  const now=Date.now(), current=all.filter(a=>{const start=a.period?.start?Date.parse(a.period.start):NaN,end=a.period?.end?Date.parse(a.period.end):NaN;return (!Number.isFinite(start)||start<=now)&&(!Number.isFinite(end)||end>=now)});
+  return current.find(a=>a.use==='home')||current.find(a=>!a.use||a.use==='temp')||current[0]||null;
+}
+function formatAddress(a){
+  if(!a)return 'Not recorded';
+  const place=[a.city,a.district&&a.district!==a.city?a.district:null,[a.state,a.postalCode].filter(Boolean).join(' '),a.country].filter(Boolean);
+  if(a.line?.some(Boolean))return [...a.line.filter(Boolean),...place].join(', ');
+  return a.text?.trim()||place.join(', ')||'Not recorded';
+}
+function patientPhone(p){
+  const now=Date.now();
+  const phones=(p.telecom||[]).filter(t=>{
+    if(t.system!=='phone'||t.use==='old'||!t.value?.trim())return false;
+    const start=t.period?.start?Date.parse(t.period.start):NaN,end=t.period?.end?Date.parse(t.period.end):NaN;
+    return (!Number.isFinite(start)||start<=now)&&(!Number.isFinite(end)||end>=now);
+  });
+  const priority={mobile:0,home:1,work:2,temp:3};
+  const rank=t=>Number.isFinite(t.rank)&&t.rank>0?t.rank:Infinity;
+  phones.sort((a,b)=>rank(a)-rank(b)||(priority[a.use]??4)-(priority[b.use]??4));
+  return phones[0]?.value?.trim()||'Not recorded';
+}
+function displayLanguage(p){
+  const all=(p.communication||[]).filter(c=>concept(c.language));const pref=all.filter(c=>c.preferred===true);
+  return {label:pref.length?'Preferred Language':all.length>1?'Languages':'Language',value:[...new Set((pref.length?pref:all).map(c=>concept(c.language)))].join(', ')||'Not recorded'};
+}
+function identityItem(parent,label,value,cls){const item=el('div');if(cls)item.className=cls;item.append(el('dt',label),el('dd',value||'Not recorded'));parent.append(item);return item}
+function mrnOf(p){
+  const ids=(p.identifier||[]).filter(i=>i.value&&i.type?.coding?.some(c=>c.code==='MR'&&(!c.system||c.system==='http://terminology.hl7.org/CodeSystem/v2-0203')));
+  return (ids.find(i=>i.use==='official')||ids.find(i=>i.use!=='old')||ids[0])?.value||'Not recorded';
+}
+function renderIdentity(p){
+  const name=fullName(p),a=ageOf(p),mrn=mrnOf(p),primary=$('identity');
+  $('patientName').textContent=name;document.title='GlycoAtlas | '+name;const initials=name.trim().split(/\s+/);
+  $('avatar').textContent=initials.length>1?(initials[0][0]+initials.at(-1)[0]).toUpperCase():name.slice(0,2).toUpperCase();
+  $('patientMeta').hidden=true;$('deceased').hidden=!isDeceased(p);$('deceased').textContent=p.deceasedDateTime?'Deceased · '+dateDisplay(p.deceasedDateTime):'Deceased';
+  primary.replaceChildren();
+  const birth=p.birthDate?dateDisplay(p.birthDate):'Not recorded';
+  const ageLabel=isDeceased(p)?'Age at Death':'Age';
+  identityItem(primary,'DOB',birth+' ('+ageLabel+' '+(a!==null?a+' years':'not recorded')+')');
+  identityItem(primary,'Gender',p.gender?titlecase(p.gender):'Not recorded');
+  identityItem(primary,'MRN',mrn);
+  identityItem(primary,'Phone',patientPhone(p),'phone-field');
+  const language=displayLanguage(p);identityItem(primary,language.label,language.value,'language-field');
+  identityItem(primary,'Address',formatAddress(currentAddress(p)),'address-field');
+  primary.hidden=false;
+  // Patient.generalPractitioner is a nominated PCP; it is not an encounter's attending clinician.
+  renderPrimaryCare(p,primary);
+}
+async function renderPrimaryCare(p,secondary){
+  const references=(p.generalPractitioner||[]).filter(r=>r.display||r.reference);
+  const values=await Promise.all(references.map(async r=>{
+    if(r.display)return r.display;
+    const path=r.reference?.match(/(?:^|\/)(Practitioner|PractitionerRole|Organization)\/([A-Za-z0-9.-]{1,64})$/);
+    if(!path || !await mayReadResource(path[1]))return '';
+    try{
+      const source=await getJSON('/'+path[1]+'/'+path[2]);
+      if(source.id!==path[2]||source.resourceType!==path[1])return '';
+      if(source.resourceType==='Organization')return source.name||'';
+      if(source.resourceType==='Practitioner')return fullName(source)==='Name not recorded'?'':fullName(source);
+      if(source.practitioner?.display)return source.practitioner.display;
+      const practitionerID=source.practitioner?.reference?.match(/(?:^|\/)Practitioner\/([A-Za-z0-9.-]{1,64})$/)?.[1];
+      if(practitionerID && await mayReadResource('Practitioner')){const practitioner=await getJSON('/Practitioner/'+practitionerID);if(practitioner.resourceType==='Practitioner'&&practitioner.id===practitionerID){const name=fullName(practitioner);return name==='Name not recorded'?'':name;}}
+    }catch(e){/* A missing or inaccessible PCP reference is not a verified provider name. */}
+    return '';
+  }));
+  const names=[...new Set(values.filter(Boolean))];if(names.length)identityItem(secondary,'Primary Care Provider',names.join('; '),'provider-field');
+}
+const tabs=[['tabGlycemic','glycemic'],['tabHistory','history'],['tabMedications','medications']];
+function showTab(i){for(const [j,[tab,panel]] of tabs.entries()){$(tab).setAttribute('aria-selected',String(i===j));$(tab).tabIndex=i===j?0:-1;$(panel).hidden=i!==j}state.activeTab=tabs[i][1];if(i===0)requestAnimationFrame(()=>{drawChart();drawMiniCharts()})}
+for(const [i,[tab]] of tabs.entries()){$(tab).onclick=()=>showTab(i);$(tab).onkeydown=e=>{let j;if(e.key==='ArrowRight')j=(i+1)%tabs.length;else if(e.key==='ArrowLeft')j=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;else return;e.preventDefault();showTab(j);$(tabs[j][0]).focus()}}
+const displayNumber=new Intl.NumberFormat('en-US',{maximumFractionDigits:2,useGrouping:false});
+const UCUM='http://unitsofmeasure.org';
+function formatNumber(num){return displayNumber.format(num)}
+function observationRecords(resources){
+  const output=[];
+  for(const r of resources){
+    for(const o of [r,...(r.component||[])]){
+      const coding=o.code?.coding?.find(c=>c.system==='http://loinc.org'&&LOINC_MAP[c.code]);if(!coding)continue;
+      const [kind,label]=LOINC_MAP[coding.code],q=o.valueQuantity;
+      const date=r.effectiveDateTime||r.effectiveInstant||r.effectivePeriod?.start||'';
+      const num=q?.value,unitSystem=q?.system||'',unitCode=q?.code||'';
+      const unit=unitSystem===UCUM&&unitCode?unitCode:q?.unit||unitCode||'';
+      const unitKey=unitSystem&&unitCode?unitSystem+'|'+unitCode:'display|'+unit;
+      const raw=q&&num!==undefined?[q.comparator,num,q.unit||unit].filter(x=>x!==undefined&&x!=='').join(' '):concept(o.valueCodeableConcept)||o.valueString||concept(o.dataAbsentReason)||'Not recorded';
+      output.push({kind,label,display:concept(o.code)||label,code:coding.code,date,issued:r.issued||'',status:r.status||'unknown',num:typeof num==='number'&&Number.isFinite(num)&&!q?.comparator?num:null,quantityValue:typeof num==='number'&&Number.isFinite(num)?num:null,comparator:q?.comparator||'',unit,unitSystem,unitCode,unitKey,raw,id:r.id});
+    }
+  }
+  return output.sort((a,b)=>sortDate(a.date,b.date)||String(a.id).localeCompare(String(b.id)));
+}
+function resultText(r){return r.quantityValue!==null?[r.comparator,formatNumber(r.quantityValue),prettyUnit(r.unit)].filter(Boolean).join(' '):r.raw}
+function validPoint(r){return r.num!==null&&r.unit&&dateValue(r.date)!==null&&['final','amended','corrected'].includes(r.status)}
+function primaryA1c(r){return r.code==='4548-4'&&r.unit==='%'&&(!r.unitSystem||r.unitSystem===UCUM)&&(!r.unitCode||r.unitCode==='%')}
+function metric(kind,valId,metaId){
+  const rec=state.labs.find(r=>r.kind===kind&&validPoint(r)&&(kind!=='a1c'||primaryA1c(r)));
+  const v=$(valId),m=$(metaId);v.replaceChildren();v.removeAttribute('title');v.classList.toggle('unavailable',!rec);
+  if(!rec){v.textContent=state.errors.lab?'Unavailable':'Not recorded';m.textContent=state.errors.lab?'The server could not return lab records.':kind==='a1c'?'No finalized, dated HbA1c result with LOINC 4548-4 and % unit. Other methods are listed separately.':'No dated, finalized numeric result found for the supported codes.';return}
+  v.append(document.createTextNode(formatNumber(rec.num)),el('span',prettyUnit(rec.unit),'unit'));v.title='Recorded value: '+rec.raw+' · Observation/'+rec.id;
+  m.textContent='Recorded '+dateDisplay(rec.date);v.setAttribute('aria-describedby',metaId);v.title+=' · '+dateDisplay(rec.date);
+}
+let series=new Map(),plottedPoints=[],selectedPoint=-1,plotBounds=null;
+// Height and eGFR remain in the monitoring and result tables, but are not chart series.
+const NON_CHART_CODES=new Set(['8302-2','33914-3','62238-1','48642-3','98979-8']);
+function chartEligible(r){return validPoint(r)&&!NON_CHART_CODES.has(r.code)&&!/^eGFR(?:\s|$)|^Body Height(?:\s|$)/i.test(r.label||'')}
+function buildSeries(){
+  series=new Map();for(const r of state.labs.filter(chartEligible)){
+    const key=r.code+'|'+r.unitKey;if(!series.has(key))series.set(key,[]);series.get(key).push(r);
+  }
+  const ordered=[...series.entries()].sort((a,b)=>Number(primaryA1c(b[1][0]))-Number(primaryA1c(a[1][0]))||a[1][0].kind.localeCompare(b[1][0].kind)||a[1][0].label.localeCompare(b[1][0].label));
+  const previous=$('series').value;$('series').replaceChildren();
+  for(const [key,list] of ordered){list.sort((a,b)=>dateValue(a.date)-dateValue(b.date)||String(b.id).localeCompare(String(a.id)));const sameName=ordered.filter(([,other])=>other[0].label===list[0].label).length>1;const opt=el('option',list[0].label+(sameName?' ('+list[0].unit+')':''));opt.value=key;$('series').append(opt)}
+  if(!ordered.length)$('series').append(el('option','No Plottable Results'));
+  if(series.has(previous))$('series').value=previous;
+  $('series').disabled=!ordered.length;drawChart();
+}
+function niceStep(span,maxTicks){
+  const raw=span/Math.max(1,maxTicks),power=10**Math.floor(Math.log10(raw));
+  const scaled=raw/power;return ([1,2,2.5,5,10].find(v=>v>=scaled)||10)*power;
+}
+function percentA1c(r){return r.kind==='a1c'&&r.unit==='%'&&(!r.unitSystem||r.unitSystem===UCUM)&&(!r.unitCode||r.unitCode==='%')}
+function fastingGlucoseMgdl(r){return r.code==='1558-6'&&r.unit==='mg/dL'&&(!r.unitSystem||r.unitSystem===UCUM)&&(!r.unitCode||r.unitCode==='mg/dL')}
+function referenceConfig(r){
+  if(percentA1c(r))return {kind:'a1c',diagnostic:6.5,minimumMaximum:10};
+  if(fastingGlucoseMgdl(r))return {kind:'fasting',diagnostic:126,minimumMaximum:160};
+  return null;
+}
+function renderReference(ref){
+  const container=$('chartReference');container.replaceChildren();container.hidden=!ref;
+  if(!ref)return;
+  function item(cls,text,url){const row=el('span',undefined,'reference-item'),swatch=el('span',undefined,'ref-swatch '+cls);swatch.setAttribute('aria-hidden','true');const link=el('a',text);link.href=url;link.target='_blank';link.rel='noopener noreferrer';row.append(swatch,link);container.append(row)}
+  if(ref.kind==='a1c'){
+    item('ref-diagnosis','Diabetes diagnostic threshold ≥6.5% (shaded)','https://diabetes.org/about-diabetes/diagnosis');
+  }else {
+    item('ref-diagnosis','Fasting plasma glucose diagnostic cutoff ≥126 mg/dL','https://diabetes.org/about-diabetes/diagnosis');
+  }
+}
+function yScale(values,ref=null){
+  const min=Math.min(...values),max=Math.max(...values);
+  const pad=Math.max((max-min)*.10,Math.abs(max)*.025,.05);
+  let step,lo,hi;
+  if(ref){
+    // Zero-based reference scale that includes the thresholds and every recorded result.
+    // A1c starts at 0–10%; higher measurements expand the axis, never clip.
+    const lower=Math.min(0,min),upper=Math.max(ref.minimumMaximum,max+Math.max(.05,Math.abs(max)*.04));
+    step=niceStep(upper-lower,5);lo=Math.floor(lower/step)*step;hi=Math.ceil(upper/step)*step;
+  }else{
+    step=niceStep(max-min+2*pad,5);
+    lo=min>=0?Math.max(0,Math.floor((min-pad)/step)*step):Math.floor((min-pad)/step)*step;
+    hi=Math.max(lo+step,Math.ceil((max+pad)/step)*step);
+  }
+  const ticks=[];for(let i=0;i<=Math.round((hi-lo)/step);i++)ticks.push(lo+i*step);
+  return {lo,hi,ticks,step};
+}
+function yearTicks(firstYear,lastYear,plotWidth){
+  const span=lastYear-firstYear+1,capacity=Math.max(1,Math.floor(plotWidth/76));
+  const raw=span/capacity,step=Math.max(1,[1,2,3,5,10,15,20,25,50,100].find(v=>v>=raw)||Math.ceil(raw/100)*100);
+  const years=[];for(let year=firstYear;year<=lastYear;year+=step)years.push(year);
+  if(years.at(-1)!==lastYear&&(lastYear-years.at(-1))>=step*.7)years.push(lastYear);
+  return years;
+}
+function hideChartSelection(){for(const id of ['chartTooltip','chartGuide','chartMarker'])$(id).hidden=true;selectedPoint=-1}
+function drawChart(){
+  if(state.activeTab!=='glycemic')return;
+  plottedPoints=[];hideChartSelection();plotBounds=null;
+  const rows=series.get($('series').value)||[];const empty=$('chartEmpty'),box=$('chartBox'),heading=$('chartTitle');
+  empty.hidden=!!rows.length;box.hidden=!rows.length;heading.textContent=rows.length?rows[0].label+' ('+prettyUnit(rows[0].unit)+')':'Measurement History';
+  const ref=rows.length?referenceConfig(rows[0]):null;renderReference(ref);
+  empty.classList.toggle('error-state',!!state.errors.lab);
+  if(!rows.length){empty.textContent=state.errors.lab?'Unable to retrieve monitoring results.':state.loading.lab?'Retrieving measurements…':'No dated, finalized numeric results for the supported measurements.';return}
+  const c=$('chart'),w=box.clientWidth,h=box.clientHeight;if(w<80||h<80)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
+  const ctx=c.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+  const values=rows.map(r=>r.num),scale=yScale(values,ref),dates=rows.map(r=>dateValue(r.date));
+  const firstYear=new Date(Math.min(...dates)).getUTCFullYear(),lastYear=new Date(Math.max(...dates)).getUTCFullYear();
+  const t0=Date.UTC(firstYear,0,1),t1=Date.UTC(lastYear+1,0,1);
+  ctx.font='14px system-ui';const decimals=Math.min(7,Math.max(0,-Math.floor(Math.log10(scale.step))+1));
+  const tickFmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:decimals});
+  const labelWidth=Math.max(...scale.ticks.map(v=>ctx.measureText(tickFmt.format(v)).width));
+  const x0=Math.max(50,labelWidth+21),x1=w-21,y0=20,y1=h-43;
+  if(x1<=x0||y1<=y0)return;
+  plotBounds={x0,x1,y0,y1};
+  const xx=t=>x0+(t-t0)/(t1-t0)*(x1-x0),yy=v=>y1-(v-scale.lo)/(scale.hi-scale.lo)*(y1-y0);
+  // Reference shading extends from the diagnostic cutoff to the top of the chart.
+  // Shading represents a diagnostic reference, not a determination of the individual patient’s diagnosis.
+  if(ref){
+    const diagnosticY=yy(ref.diagnostic);
+    ctx.fillStyle='#fff4da';ctx.fillRect(x0,y0,x1-x0,Math.max(0,diagnosticY-y0));
+  }
+  // Subtle, evenly spaced horizontal grid lines and clearly labeled numeric scale.
+  ctx.font='14px system-ui';ctx.textBaseline='middle';ctx.textAlign='right';
+  for(const v of scale.ticks){const y=yy(v);ctx.strokeStyle='#e1e8f1';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();ctx.fillStyle='#4d6179';ctx.fillText(tickFmt.format(v),x0-11,y)}
+  const years=yearTicks(firstYear,lastYear,x1-x0);
+  ctx.textAlign='center';ctx.textBaseline='top';
+  for(const year of years){const x=xx(Date.UTC(year,0,1));ctx.fillStyle='#4d6179';ctx.fillText(String(year),Math.max(x0,Math.min(x1,x)),y1+11)}
+  if(ref){
+    ctx.save();ctx.setLineDash([7,5]);ctx.strokeStyle='#9b6a10';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,yy(ref.diagnostic));ctx.lineTo(x1,yy(ref.diagnostic));ctx.stroke();
+    ctx.restore();
+  }
+  ctx.strokeStyle='#b8c6d5';ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0,y1);ctx.lineTo(x1,y1);ctx.stroke();
+  // Chart points use original numeric FHIR values on the true chronological time scale.
+  ctx.save();ctx.beginPath();ctx.rect(x0-6,y0-6,x1-x0+12,y1-y0+12);ctx.clip();
+  ctx.strokeStyle='#176e75';ctx.lineWidth=2.7;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
+  rows.forEach((r,i)=>{const x=xx(dateValue(r.date)),y=yy(r.num);plottedPoints.push({x,y,r});i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+  const radius=rows.length>100?2.6:rows.length>40?3.5:4.5;
+  for(const p of plottedPoints){ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fillStyle='#087f80';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.25;ctx.stroke()}
+  ctx.restore();
+  c.setAttribute('aria-label',rows[0].label+' history in '+rows[0].unit+', '+rows.length+' measurements, '+firstYear+' to '+lastYear);
+  if(document.activeElement===c)showChartPoint(plottedPoints.length-1,true);
+}
+function showChartPoint(index,announce=false){
+  if(!plottedPoints.length||!plotBounds)return;
+  selectedPoint=Math.max(0,Math.min(plottedPoints.length-1,index));const p=plottedPoints[selectedPoint],r=p.r,tip=$('chartTooltip'),guide=$('chartGuide'),marker=$('chartMarker'),box=$('chartBox');
+  guide.style.left=p.x+'px';guide.style.top=plotBounds.y0+'px';guide.style.height=(plotBounds.y1-plotBounds.y0)+'px';guide.hidden=false;
+  marker.style.left=p.x+'px';marker.style.top=p.y+'px';marker.hidden=false;
+  tip.replaceChildren(el('strong',resultText(r)),el('span',dateDisplay(r.date)));tip.hidden=false;
+  const tw=tip.offsetWidth,th=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(p.x+15,box.clientWidth-tw-8))+'px';
+  tip.style.top=Math.max(8,Math.min(p.y-th-13,box.clientHeight-th-8))+'px';
+  if(announce)$('chartAnnouncement').textContent=r.label+', '+resultText(r)+', '+dateDisplay(r.date)+', result '+(selectedPoint+1)+' of '+plottedPoints.length;
+}
+function selectPointerPoint(e){
+  if(!plotBounds||!plottedPoints.length)return;
+  const rect=$('chart').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+  if(x<plotBounds.x0-8||x>plotBounds.x1+8||y<plotBounds.y0-8||y>plotBounds.y1+8){if(document.activeElement!==$('chart'))hideChartSelection();return}
+  let nearest=Infinity,index=-1;for(let i=0;i<plottedPoints.length;i++){const p=plottedPoints[i],distance=Math.hypot(p.x-x,p.y-y);if(distance<nearest){nearest=distance;index=i}}
+  if(index>=0)showChartPoint(index,e.type==='pointerdown');
+}
+$('series').onchange=drawChart;window.addEventListener('resize',()=>{drawChart();drawMiniCharts()});
+$('chart').addEventListener('pointermove',selectPointerPoint);
+$('chart').addEventListener('pointerdown',selectPointerPoint);
+$('chart').addEventListener('pointerleave',()=>{if(document.activeElement!==$('chart'))hideChartSelection()});
+$('chart').addEventListener('focus',()=>{if(plottedPoints.length)showChartPoint(selectedPoint<0?plottedPoints.length-1:selectedPoint,true)});
+$('chart').addEventListener('blur',hideChartSelection);
+$('chart').addEventListener('keydown',e=>{
+  if(!plottedPoints.length)return;
+  const current=selectedPoint<0?plottedPoints.length-1:selectedPoint;let next;
+  if(e.key==='ArrowLeft')next=current-1;else if(e.key==='ArrowRight')next=current+1;else if(e.key==='Home')next=0;else if(e.key==='End')next=plottedPoints.length-1;else if(e.key==='Escape'){hideChartSelection();return}else return;
+  e.preventDefault();showChartPoint(next,true);
+});
+function statusBadge(s){
+  const status=String(s||'unknown').toLowerCase();let tone='other',icon='circle';
+  if(['completed','achieved','resolved','final','sustaining','amended','corrected'].includes(status)){tone='complete';icon='check'}
+  else if(['active'].includes(status)){tone='active';icon='active'}
+  else if(['in-progress','improving','preliminary','in-treatment','on-target'].includes(status)){tone='in-progress';icon='progress'}
+  else if(['on-hold','onhold','suspended'].includes(status)){tone='paused';icon='pause'}
+  else if(['stopped','cancelled','canceled','entered-in-error','not-achieved','not-attainable','worsening','rejected','aborted','not-done'].includes(status)){tone='stopped';icon='cancel'}
+  else if(['unknown','not-recorded'].includes(status)){tone='unknown';icon='unknown'}
+  else if(status==='accepted'){tone='active';icon='check'}
+  else if(['inactive','remission'].includes(status)){tone='other';icon='stop'}
+  const badge=el('span',undefined,'badge '+tone);
+  badge.append(glycoIcon(icon),document.createTextNode(status==='unknown'||status==='not-recorded'?'Not Recorded':titlecase(status.replace(/-/g,' '))));
+  return badge;
+}
+function td(row,content){const d=el('td');if(content instanceof Node)d.append(content);else d.textContent=content??'Not recorded';row.append(d);return d}
+function nameNode(name,meta){const d=el('div');d.append(el('span',name,'result-name'));if(meta)d.append(el('span',meta,'muted'));return d}
+function pageRows(kind,rows,make){const body=$(kind+'Rows'),footer=$(kind+'Footer');body.replaceChildren();footer.replaceChildren();if(state.loading[kind]||state.errors[kind]||!rows.length){const tr=el('tr'),d=td(tr,state.loading[kind]?'Loading records…':state.errors[kind]?'Could not retrieve records: '+state.errors[kind]:'No matching records returned.');d.colSpan=4;d.className='empty-cell';body.append(tr);return}const total=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));state.pages[kind]=Math.max(1,Math.min(state.pages[kind],total));const page=state.pages[kind],start=(page-1)*PAGE_SIZE;for(const r of rows.slice(start,start+PAGE_SIZE)){const tr=el('tr');make(tr,r);body.append(tr)}footer.append(el('span','Showing '+(start+1)+'–'+Math.min(start+PAGE_SIZE,rows.length)+' of '+rows.length));const controls=el('div');controls.style.display='flex';controls.style.gap='8px';for(const [name,delta,disabled] of [['Previous',-1,page===1],['Next',1,page===total]]){const b=el('button',name,'outline');b.disabled=disabled;b.onclick=()=>{state.pages[kind]+=delta;renderTables();body.closest('.table-wrap').scrollTop=0};controls.append(b)}footer.append(controls)}
+function medName(r){const ref=r.medicationReference;return concept(r.medicationCodeableConcept)||ref?.display||(ref?.reference?.startsWith('#')?concept(r.contained?.find(m=>'#'+m.id===ref.reference)?.code):'')||ref?.reference||'Medication not recorded'}
+function dose(r){return (r.dosageInstruction||[]).map(d=>{
+  if(d.text)return d.text;
+  const quantities=(d.doseAndRate||[]).map(q=>q.doseQuantity?[q.doseQuantity.value,q.doseQuantity.unit||q.doseQuantity.code].filter(x=>x!==undefined).join(' '):'').filter(Boolean);
+  const t=d.timing?.repeat,frequency=t?.frequency!==undefined&&t?.period!==undefined?[t.frequency,'time(s) per',t.period,t.periodUnit].filter(x=>x!==undefined).join(' '):concept(d.timing?.code);
+  return [...quantities,concept(d.route),frequency,d.asNeededBoolean===true?'As needed':concept(d.asNeededCodeableConcept),d.patientInstruction].filter(Boolean).join(' · ');
+}).filter(Boolean).join('; ')||'Not recorded'}
+function renderTables(){const q=$('labFilter').value;pageRows('lab',state.labs.filter(r=>!q||r.kind===q),(t,r)=>{td(t,nameNode(r.display,'LOINC '+r.code));td(t,resultText(r)).title='Recorded value: '+r.raw+' · Observation/'+r.id;td(t,r.date?dateDisplay(r.date):r.issued?'Not recorded (issued '+dateDisplay(r.issued)+')':'Not recorded');td(t,statusBadge(r.status))});const cs=$('condStatus').value,cq=$('condSearch').value.trim().toLowerCase(),cg=$('condGroup').value;pageRows('cond',state.conditions.filter(r=>{const s=r.clinicalStatus?.coding?.[0]?.code||'unknown';return (!cg||conditionGroup(r)===cg)&&(!cs||s===cs)&&(!cq||concept(r.code).toLowerCase().includes(cq))}),(t,r)=>{td(t,nameNode(concept(r.code)||'Condition Not Recorded',conditionHeadings[conditionGroup(r)])).title=codeLabel(r.code);td(t,statusBadge(r.clinicalStatus?.coding?.[0]?.code||'unknown'));td(t,dateDisplay(r.onsetDateTime||r.onsetPeriod?.start||r.onsetString));td(t,dateDisplay(r.recordedDate))});const ms=$('medStatus').value,mq=$('medSearch').value.trim().toLowerCase(),mg=$('medGroup').value;pageRows('med',state.meds.filter(r=>(!mg||medGroup(r)===mg)&&(!ms||(r.status||'unknown')===ms)&&(!mq||medName(r).toLowerCase().includes(mq))),(t,r)=>{td(t,nameNode(medName(r),medGroup(r)==='diabetes'?'Linked to recorded diabetes':codeLabel(r.medicationCodeableConcept)));td(t,dose(r));td(t,dateDisplay(r.authoredOn));td(t,statusBadge(r.status||'unknown'))})}
+for(const [id,kind] of [['labFilter','lab'],['condSearch','cond'],['condStatus','cond'],['condGroup','cond'],['medSearch','med'],['medStatus','med'],['medGroup','med']])$(id).addEventListener('input',()=>{state.pages[kind]=1;renderTables()});
+async function loadType(type,kind){try{const records=await collect(type);if(kind==='lab'){state.rawObservations=records;state.labs=observationRecords(records);}else if(kind==='cond')state.conditions=records.sort((a,b)=>Number(b.clinicalStatus?.coding?.[0]?.code==='active')-Number(a.clinicalStatus?.coding?.[0]?.code==='active')||sortDate(a.onsetDateTime||a.recordedDate,b.onsetDateTime||b.recordedDate));else if(kind==='med')state.meds=records.sort((a,b)=>sortDate(a.authoredOn,b.authoredOn));else state[({procedure:'procedures',immunization:'immunizations',plan:'plans',goal:'goals'})[kind]]=records}catch(e){state.errors[kind]=e.message}finally{state.loading[kind]=false;if(kind==='lab'){metric('a1c','a1cValue','a1cMeta');metric('glucose','glucoseValue','glucoseMeta');buildSeries();renderMonitoring()}if(kind==='cond')renderConditionOverview();if(['cond','plan','goal'].includes(kind))renderManagement();if(['procedure','immunization','lab'].includes(kind))renderPreventive();renderTables()}}
+async function start(){try{({base:BASE}=await requireSmart());if(!/^[A-Za-z0-9.-]{1,64}$/.test(patientID))throw Error('Select a valid patient from the directory.');const p=await getJSON('/Patient/'+encodeURIComponent(patientID));if(p.resourceType!=='Patient'||p.id!==patientID)throw Error('Patient resource did not match.');renderIdentity(p);$('workspace').hidden=false;await Promise.all([loadType('Observation','lab'),loadType('Condition','cond'),loadType('MedicationRequest','med'),loadType('Procedure','procedure'),loadType('Immunization','immunization'),loadType('CarePlan','plan'),loadType('Goal','goal')])}catch(e){$('fatal').hidden=false;$('fatal').textContent='Patient dashboard unavailable: '+e.message;$('workspace').hidden=true;$('dashboardSignIn').hidden=false}}
+</script>
+<script src="./clinical.js?v=20261218-graphs"></script>
+<script>start();</script>
+</body></html>

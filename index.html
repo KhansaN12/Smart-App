@@ -1,323 +1,225 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My summary | SMART Patient App</title>
-  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 40rem; line-height: 1.45; padding: 0 1rem; }
-    section { margin-top: 1.5rem; }
-    h2 { font-size: 1.1rem; margin-bottom: 0.3rem; }
-    ul { margin: 0.2rem 0 0; padding-left: 1.2rem; }
-    button, textarea { font: inherit; }
-    textarea { width: 100%; min-height: 6rem; }
-    .error { color: #8a1f1f; }
-    .muted { color: #444; }
-    #qr { display: none; margin-top: 0.75rem; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>My summary</h1>
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GlycoAtlas | Diabetes Patient Directory</title>
+<meta name="referrer" content="no-referrer">
+<style>
 
-    <section id="signed-out">
-      <p>Sign in as the patient. This app builds an International Patient Summary from your sandbox record, then a SMART Health Link you can scan.</p>
-      <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
-    </section>
+:root {
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 16px; color: #182b46; background: #f0f4fa;
+  --ink:#182b46; --navy:#142c50; --blue:#245bd6; --blue-dark:#1749b7; --teal:#087f80;
+  --line:#dce5f1; --muted:#62748d; --wash:#edf3ff; --white:#fff;
+  font-synthesis:none; text-rendering:optimizeLegibility;
+}
+*{box-sizing:border-box} body{margin:0} button,input,select{font:inherit} button{cursor:pointer} button:disabled{cursor:not-allowed;opacity:.43}
+button,input,select,a{outline-offset:3px} button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #4384ff}
+header{background:var(--navy);color:#fff;border-bottom:1px solid #31476a;min-height:72px;padding:0 max(26px,4.2%);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{display:flex;align-items:center;gap:12px;font-size:25px;font-weight:760;letter-spacing:-.75px;color:white}
+.logo-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#2f6bef;color:#fff;font-size:23px;font-weight:780;box-shadow:inset 0 0 0 1px #ffffff25}
+.logo-mark span{display:block;letter-spacing:-1px}.brand-divider{width:1px;height:25px;background:#4a6281;margin:0 8px}.nav-current{font-size:14px;letter-spacing:0;color:#dce9ff;font-weight:550}
+.src{display:flex;align-items:center;gap:9px;white-space:nowrap;color:#d1def3;font-size:13px;border:1px solid #536987;background:#21395c;padding:8px 11px;border-radius:8px}
+.src:before{content:"";width:8px;height:8px;flex-shrink:0;border-radius:50%;background:#61e3ca}
+main{max-width:1680px;margin:auto;padding:31px max(24px,4.2%) 30px}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:20px}
+h1{font-size:34px;font-weight:760;letter-spacing:-1.25px;margin:0 0 7px;color:#172b49;line-height:1.15} .subtitle{color:#657792;margin:0;line-height:1.5;font-size:15px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 13px #22396209;overflow:hidden}
+.filters{padding:16px 20px;position:static}.filter-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h2{font-size:21px;font-weight:720;letter-spacing:-.4px;margin:0}h3{font-size:16px;font-weight:720;margin:0 0 10px}.filter-header h2{font-size:18px}
+.filter-header button{color:var(--blue);border:none;background:none;font-size:14px;font-weight:650;padding:5px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#edf2fa;border:1px solid #e2e9f4;padding:4px;border-radius:9px;margin-bottom:22px;gap:3px}
+.tabs button{border:0;background:none;color:#63758d;border-radius:6px;padding:10px 3px;font-size:13px;font-weight:650;white-space:nowrap}
+.tabs button[aria-selected=true]{background:#fff;color:var(--blue-dark);box-shadow:0 1px 5px #1b34601b}
+.field{margin-bottom:0;min-width:0}.field label{display:block;font-size:14px;color:#253b59;font-weight:650;margin-bottom:7px}
+.field input,.field select{width:100%;min-width:0;border:1px solid #cdd9e9;border-radius:8px;padding:11px 12px;background:#fff;font-size:15px;color:var(--ink)}
+.field input::placeholder{color:#8a99af}.field input:focus,.field select:focus{border-color:var(--blue)}
+.field select,.results-head select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%2362748d' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:32px}
+.button{background:var(--blue);border:1px solid var(--blue);color:#fff;border-radius:8px;padding:11px 14px;font-weight:660;font-size:15px;transition:background .15s}
+.button:hover{background:var(--blue-dark)}.outline{border:1px solid #cedaf0;background:white;color:#2854aa;border-radius:8px;padding:8px 13px;font-weight:650;font-size:14px;transition:background .15s}
+.outline:hover:not(:disabled){background:#eaf1ff;border-color:#a5bcf5}.wide{width:100%}.subtle{font-size:13px;color:var(--muted);line-height:1.5;margin:10px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}.chip{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 8px;background:#e6f6f5;color:#086d70;border:1px solid #bae1dd;border-radius:7px;font-size:13px;font-weight:600}.chip span:last-child{font-size:17px;line-height:1}
+.choices{border:1px solid #dce5f1;border-radius:8px;max-height:248px;overflow:auto;margin:-6px 0 15px;padding:4px;scrollbar-width:thin}
+.choice{display:block;width:100%;text-align:left;background:white;color:var(--ink);border:0;border-bottom:1px solid #edf2f8;border-radius:5px;padding:10px 9px;font-size:14px;line-height:1.3}.choice:hover{background:#edf3ff;color:#1b4db6}.choice .code{display:block;margin-top:4px;color:#71819a;font-size:12px}.choice:disabled{background:#eff5ff;opacity:.7}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.results-head strong{font-size:18px;letter-spacing:-.25px;font-weight:740}.sort-control{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap;color:var(--muted)}.results-head select{min-width:145px;max-width:175px;border:1px solid #d4dfed;border-radius:7px;padding:8px 32px 8px 10px;background-color:#fff;font-size:14px;color:var(--ink)}
+.status{font-size:13px;line-height:1.5;color:#155c8e;background:#eef5ff;padding:10px 20px;border-bottom:1px solid #dce8f8}.status:empty{display:none}.status.error{color:#9a4724;background:#fff2e9}
+.tablewrap{overflow:auto;max-height:max(300px,calc(100vh - 430px));scrollbar-width:thin;scrollbar-color:#b7c7df #f0f4fa}
+table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;min-width:790px;table-layout:fixed}
+th{font-weight:650;color:#657891;background:#f0f4fa;font-size:12px;letter-spacing:.01em;padding:13px 14px;white-space:nowrap;position:sticky;top:0;z-index:2;border-bottom:1px solid #dce5f1}
+th:nth-child(1){width:39%}th:nth-child(2){width:15%}th:nth-child(3){width:17%}th:nth-child(4){width:22%}th:nth-child(5){width:7.5rem}th:nth-child(5),td:nth-child(5){text-align:center}
+ td{font-size:14px;vertical-align:middle;padding:14px;border-bottom:1px solid #e9eff6;overflow-wrap:anywhere;color:#344963}tbody tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#fbfcfe}tbody tr:hover{background:#f1f6ff}
+tbody td:first-child{padding-left:20px}thead th:first-child{padding-left:20px}
+.patient-name{display:flex;align-items:center;gap:12px;min-width:0}.avatar{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:12px;font-weight:760;font-size:14px;letter-spacing:-.1px;background:#e4edff;color:#2857bb}
+.avatar.t1{background:#e0f4f2;color:#0d7778}.avatar.t2{background:#efe9ff;color:#6d48b7}.avatar.t3{background:#fff0de;color:#9d601d}.avatar.t4{background:#e4f0ff;color:#2360ba}
+.patient-text{min-width:0;flex:1}.ptname{font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;color:#1d3457;margin-bottom:3px}
+.small{display:block;margin-top:4px;color:#75859c;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.patient-mrn{font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums;color:#425571;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.unknown{color:#8290a5;font-size:13px}
+.age-label{color:#71819a;font-size:12px;margin-top:4px;display:block;text-transform:none}.gender{text-transform:capitalize}.badge{display:inline-block;border-radius:5px;background:#b42318;color:#fff;font-size:12px;font-weight:700;line-height:1.35;padding:4px 8px;margin-left:4px;vertical-align:middle}
+.diagnosis{color:var(--teal);font-size:13px;line-height:1.45}.diagnosis-chip{display:inline-block;padding:4px 7px;background:#e5f5f2;color:#0b726b;border-radius:6px;font-weight:650;font-size:12px;line-height:1.4;max-width:100%;overflow-wrap:anywhere;margin:2px 3px 2px 0}
+.record-action{border:1px solid #cbd9fa;background:#f0f5ff;color:#2054b7;font-size:13px;font-weight:700;border-radius:7px;padding:8px 11px;white-space:nowrap;transition:background .15s}.record-action:hover{background:#dce9ff;border-color:#a0b9f6}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);background:#fff}.pager{display:flex;align-items:center;gap:10px}.pager #page{font-variant-numeric:tabular-nums;font-weight:650}.empty{padding:56px 15px;text-align:center;color:var(--muted)}
+.backdrop{position:fixed;inset:0;z-index:29;background:#12213980}
+.detail{position:fixed;right:0;top:0;width:min(540px,100%);height:100dvh;z-index:30;border-radius:18px 0 0 18px;overflow:auto;padding:25px 25px 32px;box-shadow:-12px 0 60px #10284838;}
+.detail-head{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;margin-bottom:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}.detail-head h2{font-size:24px;line-height:1.25;overflow-wrap:anywhere}.detail-head .small{font-size:13px}
+.detail dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 25px}.detail dl div{padding:12px;background:#f3f6fb;border:1px solid #e5ecf7;border-radius:9px}.detail dt{color:var(--muted);font-size:12px}.detail dd{margin:5px 0 0;color:var(--ink);font-size:14px;font-weight:580;overflow-wrap:anywhere}
+.detail ul{list-style:none;padding:0;margin:0 0 16px;border-top:1px solid var(--line)}.detail li{padding:11px 1px;line-height:1.4;color:#344963;border-bottom:1px solid var(--line)}.detail a{display:inline-block;padding:10px 12px;border-radius:8px;background:#ecf2ff;color:#244f9f;font-size:14px;font-weight:650;text-decoration:none}.detail a:hover{text-decoration:underline}.disclaimer{font-size:12px;color:#75869e;line-height:1.5;margin:17px 0 0}.disclaimer a{color:#2c59b7}
+[hidden]{display:none!important}
+@media(max-width:1250px){main{padding:26px 3%}.layout{grid-template-columns:minmax(0,1fr);gap:15px}.filters{padding:16px}.results-head,.footer{padding:15px}.tablewrap{max-height:max(300px,calc(100vh - 415px))}table{min-width:770px}}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.filters{position:static}.filter-header{margin-bottom:12px}.tabs{margin-bottom:16px}#demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}#demo .wide,#demo>.subtle,#custom{grid-column:1/-1}#demo [hidden]{display:none!important}.tablewrap{max-height:60vh}.brand-divider,.nav-current{display:none}.heading h1{font-size:30px}}
+@media(max-width:530px){header{padding:14px 4%;min-height:0;gap:7px;flex-wrap:wrap}.logo{font-size:23px}.logo-mark{width:34px;height:34px;font-size:20px}.src{font-size:12px;padding:6px 9px}main{padding:20px 4%}.heading{align-items:flex-start;flex-direction:column;gap:13px;margin-bottom:15px}.count{padding:9px 13px;min-width:0}.count-icon{height:38px;width:38px}.count-icon:before{left:13px}.count-icon:after{left:7px}.count strong{font-size:23px}#demo{grid-template-columns:1fr}.results-head,.footer{flex-wrap:wrap}.detail{border-radius:0;padding:20px 16px}.detail dl{gap:8px}.detail dd{font-size:13px}.detail-head{align-items:flex-start}.detail-head h2{font-size:21px}.tablewrap{max-height:62vh}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 
-    <section id="record" hidden>
-      <h2>Patient</h2>
-      <p id="identity"></p>
+#demo{display:grid;grid-template-columns:minmax(210px,1.45fr) minmax(145px,1fr) minmax(165px,1fr) minmax(190px,1.1fr);gap:12px 16px;align-items:end}
+#demo>.subtle{grid-column:1/-1;margin:0;font-size:12px}
+#custom{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(120px,210px));gap:16px;padding-top:2px}
+@media(max-width:920px){#demo{grid-template-columns:repeat(2,minmax(0,1fr))}#custom{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:530px){#demo{grid-template-columns:minmax(0,1fr)}.count{min-width:0}.filters{padding:16px}.filter-header{margin-bottom:12px}}
 
-      <h2>Problems</h2>
-      <ul id="problems"></ul>
-      <h2>Allergies</h2>
-      <ul id="allergies"></ul>
-      <h2>Medications</h2>
-      <ul id="medications"></ul>
-      <h2>Immunizations</h2>
-      <ul id="immunizations"></ul>
-      <h2>Results</h2>
-      <ul id="results"></ul>
+/* Brand and directory styling */
+header{background:#132b4b;border-bottom:3px solid #168f90;min-height:74px}
+.logo{gap:12px;font-size:26px;font-weight:760;letter-spacing:-.85px}
+.logo-mark{width:44px;height:44px;flex:0 0 44px;position:relative;display:block;border-radius:13px;background:linear-gradient(145deg,#2f6ae1 0%,#146f9e 65%,#0b9290 100%);box-shadow:inset 0 0 0 1px #ffffff38,0 4px 10px #071d3340}
+.logo-mark .logo-drop{display:block;position:absolute;width:23px;height:23px;left:10.5px;top:12px;background:#fff;border-radius:2px 75% 75% 75%;transform:rotate(45deg)}
+.logo-mark .logo-pulse{position:absolute;display:block;width:20px;height:12px;left:12px;top:18px;background:#126e98;clip-path:polygon(0 45%,25% 45%,40% 8%,57% 85%,70% 45%,100% 45%,100% 65%,78% 65%,56% 100%,39% 38%,33% 65%,0 65%)}
+.wordmark{white-space:nowrap}.wordmark>span{color:#a8e7dc}
+main{padding-top:26px}.heading h1{margin:0;font-size:32px;letter-spacing:-1px}
+.panel{border-color:#d9e3ef;box-shadow:0 3px 14px #2239620a}
+.filter-header h2,.results-head h2{font-size:17px;letter-spacing:-.2px}
+.filters{padding:17px 20px}.filter-header{margin-bottom:13px}
+.field label{color:#334865}.field input,.field select{background-color:#fcfdff;border-color:#cdd8e7}
+.results-head{padding:14px 20px}
+th{font-size:13px;color:#3f536e;background:#edf3fa}
+td{padding-top:13px;padding-bottom:13px}.record-action{background:white;border-color:#c1d2f4}
+.record-action:hover{background:#e6efff}
+.tablewrap{max-height:max(320px,calc(100vh - 365px))}
+@media(max-width:850px){.tablewrap{max-height:62vh}}
+@media(max-width:530px){.logo{font-size:23px}.logo-mark{width:44px;height:44px}.heading h1{font-size:26px}.filters{padding:16px}}
+header{justify-content:flex-start;min-height:83px}
+.logo{gap:13px}.brand-text{display:flex;flex-direction:column;gap:4px;line-height:1}
+.wordmark{font-size:27px;letter-spacing:-.8px;font-weight:770}
+.brand-description{display:block;font-size:13px;font-weight:500;letter-spacing:.05em;line-height:1.25;color:#d2dff0}
+.logo-mark{width:44px;height:44px;flex-basis:44px}
+@media(max-width:530px){header{min-height:75px;padding:13px 4%}.wordmark{font-size:24px}.brand-description{font-size:12px}}
+</style><link rel="stylesheet" href="./design.css?v=20261218-graphs"></head><body class="patient-directory">
+<header><div class="logo" aria-label="GlycoAtlas — Glycemic Trends, Clinical History, and Medication Review."><span class="logo-mark" aria-hidden="true"><span class="logo-drop"></span><span class="logo-pulse"></span></span><div class="brand-text"><span class="wordmark">Glyco<span>Atlas</span></span><span class="brand-description">Glycemic Trends, Clinical History, and Medication Review.</span></div></div></header>
+<main id="smartGate" hidden><section class="panel" style="max-width:560px;margin:48px auto;padding:28px"><h1 style="margin:0 0 12px">Clinician Sign-in</h1><p id="smartMessage" role="status">Sign in to access your authorized sandbox patient records.</p><a href="./launch.html?v=clinician2" class="outline" style="display:inline-block;text-decoration:none">Sign In</a></section></main>
+<main id="directory" hidden><div class="heading"><h1 class="icon-heading" data-icon="users">Diabetes Patient Directory</h1></div>
+<div class="layout">
+<aside class="panel filters" aria-label="Demographic Filters"><div class="filter-header"><h2 data-icon="filter">Demographics</h2><button id="reset" type="button">Clear All</button></div>
+<form id="demo">
+<div class="field"><label for="name">Name, Patient ID, or MRN</label><input id="name" placeholder="Search by name or ID" autocomplete="off"></div>
+<div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Any Gender</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option><option value="unknown">Unknown</option></select></div>
+<div class="field"><label for="age">Age Group</label><select id="age"><option value="">Any Age</option><option value="infant">Infants (Under 1)</option><option value="child">Children (1–17)</option><option value="adult">Adults (18–64)</option><option value="older">Older Adults (65+)</option><option value="custom">Custom Age</option><option value="unknown">Unknown Age</option></select></div>
+<div class="field"><label for="life">Vital Status</label><select id="life"><option value="">Any Status</option><option value="not-deceased">Not Recorded as Deceased</option><option value="deceased">Deceased</option></select></div>
+<div id="custom" hidden><div class="field"><label for="minAge">Minimum Age</label><input id="minAge" type="number" min="0" max="130" placeholder="0"></div><div class="field"><label for="maxAge">Maximum Age</label><input id="maxAge" type="number" min="0" max="130" placeholder="130"></div></div>
 
-      <section>
-        <h2>SMART Health Link</h2>
-        <p class="muted">Creates a SMART Health Link and hosts the encrypted summary on the public SHL demo server so you can scan right away.</p>
-        <p><button id="share" type="button">Create health link</button></p>
-        <p id="share-status" class="muted"></p>
-        <textarea id="share-link" hidden readonly></textarea>
-        <p id="qr" aria-label="QR code for the SMART Health Link"></p>
-      </section>
+</form>
+</aside>
+<section class="panel" aria-label="Patient Results">
+<div class="results-head"><h2 data-icon="users">Patients</h2><label class="sort-control">Sort by <select id="sort" aria-label="Sort patient results"><option value="name">Name (A–Z)</option><option value="id">Patient ID</option><option value="gender">Gender</option><option value="dob">Date of Birth</option></select></label></div>
+<div id="status" class="status" role="status" aria-live="polite">Retrieving the diabetes cohort…</div>
+<div id="retryWrap" hidden class="status error"><button id="retry" class="outline">Retry Loading Cohort</button> <a href="./launch.html?v=clinician2" class="outline" style="display:inline-block;text-decoration:none">Sign In Again</a></div>
+<div class="tablewrap"><table id="patientTable"><thead><tr><th>Patient</th><th>Gender / Age</th><th>Birth Date</th><th>MRN</th><th>Record</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Loading diabetes cohort…</td></tr></tbody></table></div>
+<div class="footer"><span id="range" aria-live="polite">Waiting for results</span><div class="pager"><button id="prev" class="outline" disabled>Previous</button><span id="page">1 / 1</span><button id="next" class="outline" disabled>Next</button></div></div>
+</section></div>
 
-      <p><a href="./" id="sign-out">Sign out</a></p>
-    </section>
 
-    <p id="error" class="error" hidden></p>
-  </main>
-  <script>
-    var params = new URLSearchParams(location.search);
-    var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
-    var summary = null;
+<p class="disclaimer">SMART on FHIR R4 synthetic sandbox · Read-only educational prototype. Cohort: recorded SNOMED CT 44054006, regardless of diagnosis status. Based on available sandbox records, not a complete clinical registry.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+<script src="./smart.js?v=1"></script>
+<script src="./ui.js?v=20261218-graphs"></script>
+<script>
+// GlycoAtlas: fixed type 2 diabetes cohort, with demographic filtering.
+const DIABETES_CODE = "44054006";
+let BASE;
+const PAGE_SIZE=25;
+const $=id=>document.getElementById(id);
+const state={patients:[],matches:new Map(),loading:true,page:1,error:''};
+let patientController;
+function button(text,cls,onClick){const el=document.createElement('button');el.type='button';el.textContent=text;el.className=cls;el.addEventListener('click',onClick);return el}
+function readMRN(p){return (p.identifier||[]).find(x=>(x.type?.coding||[]).some(c=>c.code==='MR'))?.value||'';}
+function stripPatient(p){return {id:p.id,name:p.name||[],gender:p.gender,birthDate:p.birthDate,deceasedBoolean:p.deceasedBoolean,deceasedDateTime:p.deceasedDateTime,mrn:readMRN(p)};}
+function fullName(p){const n=(p.name||[]).find(n=>n.use==='official')||p.name?.[0];return n?.text||[...(n?.given||[]),n?.family].filter(Boolean).join(' ')||'Name not recorded'}
+function isDeceased(p){return p.deceasedBoolean===true||!!p.deceasedDateTime}
+function ageOf(p){if(!/^\d{4}-\d{2}-\d{2}$/.test(p.birthDate||'')||isDeceased(p)&&!p.deceasedDateTime)return null;const [y,m,d]=p.birthDate.split('-').map(Number),end=p.deceasedDateTime?new Date(p.deceasedDateTime.slice(0,10)+'T00:00:00Z'):new Date();if(Number.isNaN(end.getTime()))return null;let age=end.getUTCFullYear()-y;if(end.getUTCMonth()+1<m||end.getUTCMonth()+1===m&&end.getUTCDate()<d)age--;return age>=0?age:null}
+function ageGroup(a){return a===null?'unknown':a<1?'infant':a<18?'child':a<65?'adult':'older'}
+function conditionLabel(c){return c.code?.text||c.code?.coding?.find(x=>x.display)?.display||c.code?.coding?.[0]?.code||'Unlabeled condition'}
+function patientId(c){return (c.subject?.reference||'').match(/(?:^|\/)Patient\/([^/]+)(?:\/_history\/[^/]+)?$/)?.[1]||null}
+async function fetchJSON(url,signal){return smartRead(url,signal)}
+async function readPages(path,signal,handle){let next=fhirURL(path,BASE);const visited=new Set();while(next){if(visited.has(next.href))throw Error('Repeated FHIR pagination link');visited.add(next.href);const b=await fetchJSON(next.href,signal);if(b.resourceType!=='Bundle')throw Error('Expected a FHIR search Bundle');handle((b.entry||[]).map(e=>e.resource).filter(Boolean),b.total);const link=(b.link||[]).find(x=>x.relation==='next');next=link?new URL(link.url,next):null}}
+async function loadPatients(){
+  patientController?.abort();
+  const ctrl=new AbortController();patientController=ctrl;
+  state.error='';state.loading=true;state.patients=[];state.matches=new Map();state.page=1;render();
+  const patients=new Map(),matches=new Map();
+  const params=new URLSearchParams({_count:'100',_elements:'subject,code',code:'http://snomed.info/sct|'+DIABETES_CODE});
+  try{
+    await Promise.all([
+      readPages('/Patient?_count=100&_elements=id,name,identifier,gender,birthDate,deceasedBoolean,deceasedDateTime',ctrl.signal,resources=>{
+        for(const p of resources)if(p.resourceType==='Patient'&&p.id)patients.set(p.id,stripPatient(p))
+      }),
+      readPages('/Condition?'+params,ctrl.signal,items=>{
+        for(const c of items){const id=patientId(c);if(c.resourceType!=='Condition'||!id)continue;if(!matches.has(id))matches.set(id,new Set());matches.get(id).add(conditionLabel(c))}
+      })
+    ]);
+    if(patientController!==ctrl)return;
+    state.matches=matches;
+    state.patients=[...patients.values()].filter(p=>matches.has(p.id));
+  }catch(e){
+    if(e.name!=='AbortError'&&patientController===ctrl){state.error='The diabetes cohort could not be retrieved: '+e.message+'. Please retry.';ctrl.abort()}
+  }finally{if(patientController===ctrl){state.loading=false;render();if(new URLSearchParams(location.search).has('return')){restoreDirectory();history.replaceState(null,'',location.pathname+'?v=20261218-graphs')}}}
+}
+function filtered(){if(state.loading||state.error)return [];const q=$('name').value.trim().toLowerCase(),g=$('gender').value,ag=$('age').value,life=$('life').value,min=$('minAge').value===''?0:Number($('minAge').value),max=$('maxAge').value===''?130:Number($('maxAge').value);const result=state.patients.filter(p=>{const hay=[fullName(p),p.id,p.mrn,...p.name.flatMap(n=>[n.text,n.family,...(n.given||[])])].filter(Boolean).join(' ').toLowerCase(),a=ageOf(p);return (!q||hay.includes(q))&&(!g||(p.gender||'unknown')===g)&&(!ag||(ag==='custom'?a!==null&&a>=min&&a<=max:ageGroup(a)===ag))&&(!life||(life==='deceased'?isDeceased(p):!isDeceased(p)))&&state.matches.has(p.id)});const sort=$('sort').value;return result.sort((a,b)=>String(sort==='id'?a.id:sort==='gender'?a.gender||'zz':sort==='dob'?a.birthDate||'zz':fullName(a)).localeCompare(String(sort==='id'?b.id:sort==='gender'?b.gender||'zz':sort==='dob'?b.birthDate||'zz':fullName(b))))}
+function cell(row,value,cls){const td=document.createElement('td');td.textContent=value;if(cls)td.className=cls;row.append(td);return td}
+function render(){
 
-    FHIR.oauth2.ready()
-      .then(loadSummary)
-      .then(showSummary)
-      .catch(function (error) {
-        if (cameBackFromAuth) showError(error);
-      });
-
-    document.getElementById("sign-out").addEventListener("click", function (event) {
-      event.preventDefault();
-      sessionStorage.clear();
-      location.href = "./";
-    });
-
-    document.getElementById("share").addEventListener("click", function () {
-      createHealthLink(summary).catch(function (error) {
-        document.getElementById("share-status").textContent = error.message || String(error);
-      });
-    });
-
-    // The sandbox does not implement Patient/$summary. These reads are the
-    // sections of an International Patient Summary, scoped to the signed-in patient.
-    function loadSummary(client) {
-      var id = client.patient.id;
-      return Promise.all([
-        client.patient.read(),
-        search(client, "Condition", id),
-        search(client, "AllergyIntolerance", id),
-        search(client, "MedicationRequest", id),
-        search(client, "Immunization", id),
-        search(client, "Observation", id)
-      ]).then(function (rows) {
-        summary = {
-          patient: rows[0],
-          problems: rows[1],
-          allergies: rows[2],
-          medications: rows[3],
-          immunizations: rows[4],
-          results: rows[5]
-        };
-        return summary;
-      });
-    }
-
-    function search(client, type, patientId) {
-      return client.request(type + "?patient=" + encodeURIComponent(patientId) + "&_count=20")
-        .then(function (bundle) {
-          return ((bundle && bundle.entry) || []).map(function (entry) { return entry.resource; }).filter(Boolean);
-        })
-        .catch(function () { return []; });
-    }
-
-    function showSummary(data) {
-      document.getElementById("signed-out").hidden = true;
-      document.getElementById("record").hidden = false;
-      var patient = data.patient;
-      document.getElementById("identity").textContent = [
-        formatName(patient),
-        patient.gender || "gender not recorded",
-        patient.birthDate || "birth date not recorded",
-        formatAge(patient.birthDate)
-      ].join(" · ");
-      fillList("problems", data.problems, function (item) { return codeText(item.code); });
-      fillList("allergies", data.allergies, function (item) { return codeText(item.code); });
-      fillList("medications", data.medications, medicationName);
-      fillList("immunizations", data.immunizations, function (item) { return codeText(item.vaccineCode); });
-      fillList("results", data.results, resultLine);
-    }
-
-    function fillList(id, items, label) {
-      var list = document.getElementById(id);
-      list.textContent = "";
-      if (!items.length) {
-        var empty = document.createElement("li");
-        empty.textContent = "None recorded";
-        list.appendChild(empty);
-        return;
-      }
-      items.forEach(function (item) {
-        var li = document.createElement("li");
-        li.textContent = label(item) || "Unnamed";
-        list.appendChild(li);
-      });
-    }
-
-    // SMART Health Link: encrypt the IPS, host it on the public SHL demo API,
-    // then put that short manifest URL in the link. Spec:
-    // https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html
-    async function createHealthLink(data) {
-      var status = document.getElementById("share-status");
-      status.textContent = "Encrypting the summary…";
-      var jose = await import("https://cdn.jsdelivr.net/npm/jose@4.15.5/+esm");
-      var bundle = ipsBundle(data);
-      var keyBytes = crypto.getRandomValues(new Uint8Array(32));
-      var key = base64url(keyBytes);
-      var token = await new jose.CompactEncrypt(new TextEncoder().encode(JSON.stringify(bundle)))
-        .setProtectedHeader({ alg: "dir", enc: "A256GCM", cty: "application/fhir+json" })
-        .encrypt(keyBytes);
-
-      status.textContent = "Hosting the encrypted file…";
-      var created = await fetch("https://api.vaxx.link/api/shl", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: "{}"
-      });
-      if (!created.ok) throw new Error("Could not create a health link (" + created.status + ").");
-      var shl = await created.json();
-      var uploaded = await fetch("https://api.vaxx.link/api/shl/" + encodeURIComponent(shl.id) + "/file", {
-        method: "POST",
-        headers: {
-          "content-type": "application/fhir+json",
-          authorization: "Bearer " + shl.managementToken
-        },
-        body: token
-      });
-      if (!uploaded.ok) throw new Error("Could not host the encrypted summary (" + uploaded.status + ").");
-
-      var payload = {
-        url: "https://api.vaxx.link/api/shl/" + shl.id,
-        key: key,
-        label: "International Patient Summary"
-      };
-      var shlink = "shlink:/" + base64url(JSON.stringify(payload));
-      var viewer = "https://viewer.tcpdev.org/shlink.html#" + shlink;
-
-      var box = document.getElementById("share-link");
-      box.hidden = false;
-      box.value = viewer;
-      await drawQr(viewer);
-      status.textContent = "Scan this code, or copy the link.";
-    }
-
-    function drawQr(text) {
-      var holder = document.getElementById("qr");
-      holder.style.display = "block";
-      holder.textContent = "";
-      new QRCode(holder, {
-        text: text,
-        width: 240,
-        height: 240,
-        correctLevel: QRCode.CorrectLevel.L
-      });
-    }
-
-    function ipsBundle(data) {
-      var patient = data.patient;
-      var entries = [entry(patient)];
-      var problems = data.problems.map(entry);
-      var allergies = data.allergies.map(entry);
-      var medications = data.medications.map(entry);
-      var immunizations = data.immunizations.map(entry);
-      var results = data.results.map(entry);
-      entries = entries.concat(problems, allergies, medications, immunizations, results);
-
-      var composition = {
-        resourceType: "Composition",
-        status: "final",
-        type: loinc("60591-5", "Patient summary Document"),
-        subject: { reference: "urn:uuid:" + patient.id },
-        date: new Date().toISOString(),
-        title: "International Patient Summary",
-        author: [{ display: "SMART Patient App" }],
-        section: [
-          section("Problems", "11450-4", problems),
-          section("Allergies and intolerances", "48765-2", allergies),
-          section("Medications", "10160-0", medications),
-          section("Immunizations", "11369-6", immunizations),
-          section("Results", "30954-2", results)
-        ]
-      };
-      entries.unshift(entry(composition));
-
-      return {
-        resourceType: "Bundle",
-        type: "document",
-        timestamp: new Date().toISOString(),
-        entry: entries
-      };
-    }
-
-    function entry(resource) {
-      if (!resource.id) resource.id = crypto.randomUUID();
-      return { fullUrl: "urn:uuid:" + resource.id, resource: resource };
-    }
-
-    function section(title, code, entries) {
-      var section = { title: title, code: loinc(code, title) };
-      if (entries.length) {
-        section.entry = entries.map(function (item) { return { reference: item.fullUrl }; });
-      } else {
-        section.emptyReason = { text: "No information available" };
-      }
-      return section;
-    }
-
-    function loinc(code, display) {
-      return { coding: [{ system: "http://loinc.org", code: code, display: display }] };
-    }
-
-    function codeText(codeable) {
-      if (!codeable) return "";
-      if (codeable.text) return codeable.text;
-      var coding = (codeable.coding || [])[0];
-      return (coding && (coding.display || coding.code)) || "";
-    }
-
-    function medicationName(resource) {
-      return codeText(resource.medicationCodeableConcept)
-        || (resource.medicationReference && resource.medicationReference.display)
-        || "Medication";
-    }
-
-    function resultLine(resource) {
-      var name = codeText(resource.code) || "Result";
-      var quantity = resource.valueQuantity;
-      if (quantity && quantity.value != null) {
-        return name + ": " + quantity.value + (quantity.unit ? " " + quantity.unit : "");
-      }
-      if (resource.valueString) return name + ": " + resource.valueString;
-      return name;
-    }
-
-    function formatName(patient) {
-      var names = Array.isArray(patient.name) ? patient.name : [];
-      var name = names.filter(function (item) { return item.use === "official"; })[0] || names[0];
-      if (!name) return "Name not recorded";
-      if (name.text) return name.text;
-      var given = Array.isArray(name.given) ? name.given.join(" ") : "";
-      return (given + " " + (name.family || "")).trim() || "Name not recorded";
-    }
-
-    function formatAge(birthDate) {
-      if (!birthDate) return "age not recorded";
-      var parts = birthDate.split("-");
-      var year = Number(parts[0]);
-      var month = Number(parts[1] || 1) - 1;
-      var day = Number(parts[2] || 1);
-      var today = new Date();
-      var age = today.getFullYear() - year;
-      if (today.getMonth() < month || (today.getMonth() === month && today.getDate() < day)) age -= 1;
-      return age + " years";
-    }
-
-    function base64url(value) {
-      var bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
-      var binary = "";
-      bytes.forEach(function (byte) { binary += String.fromCharCode(byte); });
-      return btoa(binary).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_");
-    }
-
-    function showError(error) {
-      var node = document.getElementById("error");
-      node.hidden = false;
-      node.textContent = (error && error.message) || String(error);
-    }
-  </script>
-</body>
-</html>
+const results=filtered(),pages=Math.max(1,Math.ceil(results.length/PAGE_SIZE));state.page=Math.max(1,Math.min(pages,state.page));const start=(state.page-1)*PAGE_SIZE;
+$('range').textContent=results.length?'Showing '+(start+1)+'–'+Math.min(start+PAGE_SIZE,results.length)+' of '+results.length:state.loading?'Waiting for results':state.error?'No results available':'No matching results';
+$('page').textContent=state.page+' / '+pages;$('prev').disabled=state.page===1;$('next').disabled=state.page>=pages;
+$('status').textContent=state.error||(state.loading?'Retrieving diabetes diagnoses and matching patient records…':'');
+$('status').classList.toggle('error',!!state.error);$('retryWrap').hidden=!state.error;
+const rows=$('rows');rows.replaceChildren();if(!results.length){const r=document.createElement('tr'),c=cell(r,state.loading?'Loading diabetes cohort…':state.error?'Unable to load cohort.':'No patients match the current demographics.','empty');c.colSpan=5;rows.append(r);return}
+for(const p of results.slice(start,start+PAGE_SIZE)){
+  const row=document.createElement('tr'), name=cell(row,'');
+  const wrap=document.createElement('div');wrap.className='patient-name';
+  const avatar=document.createElement('span');const initials=fullName(p).trim().split(/\s+/).filter(Boolean);
+  avatar.textContent=initials.length>1?(initials[0][0]+initials[initials.length-1][0]).toUpperCase():(initials[0]||'?').slice(0,2).toUpperCase();
+  let color=0;for(const ch of p.id)color=(color+ch.charCodeAt(0))%5;
+  avatar.className='avatar t'+color;avatar.setAttribute('aria-hidden','true');wrap.append(avatar);
+  const identity=document.createElement('div');identity.className='patient-text';
+  const title=document.createElement('span');title.className='ptname';title.textContent=fullName(p);title.title=fullName(p);identity.append(title);
+  if(isDeceased(p)){const flag=document.createElement('span');flag.className='badge';flag.textContent='Deceased';identity.append(flag)}
+  const meta=document.createElement('span');meta.className='small';meta.title=p.id;meta.textContent='ID: '+p.id;identity.append(meta);wrap.append(identity);name.append(wrap);
+  const demographic=cell(row,p.gender||'Unknown','gender');const age=document.createElement('span');age.className='age-label';const a=ageOf(p);age.textContent=a===null?'Age not recorded':a===0?'Under 1 year':a+' years';demographic.append(age);
+  cell(row,p.birthDate||'Not recorded');
+  const mrnCell=cell(row,'');const mrn=document.createElement('div');mrn.className=p.mrn?'patient-mrn':'unknown';mrn.textContent=p.mrn||'Not recorded';mrn.title=p.mrn||'';mrnCell.append(mrn);
+  const action=cell(row,'');const open=button('View','record-action',()=>openPatient(p));open.setAttribute('aria-label','View patient '+fullName(p));action.append(open);rows.append(row)
+}}
+function closeDetail(){}
+const FILTER_KEY='glycoatlas.directory.filters.v1';
+const filterIds=['name','gender','age','life','minAge','maxAge','sort'];
+function saveDirectory(){
+  try{sessionStorage.setItem(FILTER_KEY,JSON.stringify({filters:Object.fromEntries(filterIds.map(id=>[id,$(id).value])),page:state.page,scroll:document.querySelector('.tablewrap').scrollTop}))}catch(e){}
+}
+function restoreDirectory(){
+  try{const saved=JSON.parse(sessionStorage.getItem(FILTER_KEY)||'null');if(!saved)return;for(const id of filterIds)if(typeof saved.filters?.[id]==='string')$(id).value=saved.filters[id];$('custom').hidden=$('age').value!=='custom';state.page=Math.max(1,Number(saved.page)||1);render();document.querySelector('.tablewrap').scrollTop=Math.max(0,Number(saved.scroll)||0)}catch(e){}
+}
+function openPatient(p){saveDirectory();history.replaceState(null,'',location.pathname+'?return=1&v=20261218-graphs');location.href='./patient.html?id='+encodeURIComponent(p.id)+'&v=20261218-graphs'}
+$('demo').onsubmit=e=>{e.preventDefault();state.page=1;closeDetail();render()};
+for(const id of ['name','gender','age','life','minAge','maxAge','sort'])$(id).addEventListener('input',()=>{$('custom').hidden=$('age').value!=='custom';state.page=1;closeDetail();render()});
+$('reset').onclick=()=>{$('demo').reset();$('custom').hidden=true;$('sort').value='name';state.page=1;closeDetail();render()};
+$('prev').onclick=()=>{state.page--;closeDetail();render();document.querySelector('.tablewrap').scrollTop=0};$('next').onclick=()=>{state.page++;closeDetail();render();document.querySelector('.tablewrap').scrollTop=0};$('retry').onclick=loadPatients;
+async function startDirectory(){
+  try {
+    ({base:BASE}=await requireSmart());
+    $('smartGate').hidden=true;
+    $('directory').hidden=false;
+    await loadPatients();
+  } catch(error) {
+    $('directory').hidden=true;
+    $('smartGate').hidden=false;
+    $('smartMessage').textContent='Sign in as a clinician to access the authorized FHIR records.';
+  }
+}
+startDirectory();
+</script></body></html>
