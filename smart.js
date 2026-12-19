@@ -27,8 +27,9 @@ function requireSmart() {
 function fhirURL(path,base) {
   const value=String(path);
   const url=new URL(value.startsWith('/') && !value.startsWith('//') ? value.replace(/^\/+/, '') : value,base);
-  if(url.origin!==base.origin || !url.pathname.startsWith(base.pathname) || url.username || url.password)
-    throw new Error('Unexpected FHIR endpoint or pagination link.');
+const onAuthorizedBase = url.pathname === base.pathname.slice(0, -1)
+  || url.pathname.startsWith(base.pathname);
+if(url.origin!==base.origin || !onAuthorizedBase || url.username || url.password)    throw new Error('Unexpected FHIR endpoint or pagination link.');
   url.hash='';
   url.searchParams.set('_format','json');
   return url;
