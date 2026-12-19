@@ -28,8 +28,15 @@ main{max-width:1920px;margin:auto;padding:24px max(24px,4.2%) 36px}.topline{disp
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}.metric{padding:20px 22px}.metric h3{font-size:15px;font-weight:660;margin:0 0 9px;color:#435875}.metric .measure{font-size:33px;font-weight:740;letter-spacing:-.8px;color:#17365e;line-height:1.25;overflow-wrap:anywhere}.metric .unit{font-size:17px;font-weight:570;color:#405777;margin-left:5px}.metric .meta{font-size:13px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}.metric .unavailable{font-size:18px;color:#58708c;font-weight:620}
 .chartpanel{padding:20px 22px;margin-bottom:18px}.chartctl{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);max-width:100%}select,input[type=search]{border:1px solid #cdd8e7;border-radius:8px;background:white;padding:9px 11px;color:#243b58;min-width:0;font-size:14px}select{max-width:100%}.chartctl select{max-width:min(410px,100%)}/* Data chart: generous plot space, visible units and accessible point navigation. */
 .chartbox{height:340px;width:100%;position:relative;margin-top:10px;border:1px solid #e2e9f1;border-radius:10px;background:#fff}
-.chartbox canvas{width:100%;height:100%;display:block;border-radius:10px;cursor:crosshair}
-.chartbox canvas:focus-visible{outline:3px solid #245bd6;outline-offset:3px}
+.chartbox svg.trend-svg{width:100%;height:100%;display:block;border-radius:10px;cursor:crosshair}
+.chartbox svg.trend-svg text{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px;font-weight:450;font-variant-numeric:tabular-nums;fill:#40586c;pointer-events:none}
+.chartbox svg.trend-svg .series-line{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.chartbox svg.trend-svg .plot-tick{pointer-events:none}
+.compact-table td .lab-value{font-variant-numeric:tabular-nums;font-weight:400;color:#203d52}
+.compact-table td .lab-value.latest{font-weight:650}
+.compact-table td .lab-unit{font-weight:400;color:#415a6e}
+.compact-table td .lab-value.previous{font-weight:400;color:#40586c}
+.chartbox svg.trend-svg:focus-visible{outline:3px solid #245bd6;outline-offset:3px}
 .chart-tooltip{position:absolute;pointer-events:none;z-index:3;background:#132b4b;color:white;border-radius:9px;padding:10px 13px;box-shadow:0 4px 13px #0a244830;font-size:14px;line-height:1.5;max-width:calc(100% - 16px);overflow-wrap:anywhere}
 .chart-tooltip strong{display:block;font-size:17px}.chart-tooltip span{display:block;color:#d6e3f4;font-size:13px}
 .chart-guide{position:absolute;z-index:1;width:1px;background:#7c99af;pointer-events:none;opacity:.8}
@@ -51,7 +58,7 @@ main{max-width:1920px;margin:auto;padding:24px max(24px,4.2%) 36px}.topline{disp
 .trend-grid .chartbox{height:250px}.trend-grid .sectiontitle{font-size:18px;letter-spacing:-.2px}
 .trend-grid .chartctl{width:100%;justify-content:space-between}.trend-grid select{width:100%;min-width:0;max-width:270px}
 .mini-title{font-size:18px;margin:0 0 7px;letter-spacing:-.25px}.mini-caption{font-size:13px;color:var(--muted);margin:6px 0 0}
-.mini-chart{height:250px}.mini-chart canvas{cursor:default}.mini-line{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.mini-chart{height:250px}.mini-chart svg.trend-svg{cursor:default}.mini-line{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}
 .clinical-group{padding:20px 22px;min-width:0}.clinical-group h2{font-size:19px;line-height:1.3;margin:0 0 14px;letter-spacing:-.25px}.clinical-group h3{font-size:15px;color:#435875;margin:18px 0 6px}
 .clinical-group h3:first-of-type{margin-top:0}.compact-table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed}
@@ -98,10 +105,10 @@ main{max-width:1920px;margin:auto;padding:24px max(24px,4.2%) 36px}.topline{disp
 </div>
 <div class="sectionhead"><h2 class="sectiontitle icon-heading" data-icon="chart">Historical Trends</h2></div><div class="trend-grid">
 <section class="panel chartpanel" aria-label="Laboratory Trends"><div class="sectionhead"><h3 class="sectiontitle" id="chartTitle">Measurement History</h3><label class="chartctl"><span class="sr-only">Measurement</span><select id="series" disabled><option>Loading…</option></select></label></div>
-<div id="chartEmpty" class="empty-state" role="status">Retrieving measurements…</div><div id="chartBox" class="chartbox" hidden><canvas id="chart" role="img" tabindex="0" aria-label="Historical laboratory results" aria-describedby="chartReference chartHelp"></canvas><div id="chartGuide" class="chart-guide" hidden></div><div id="chartMarker" class="chart-marker" hidden></div><div id="chartTooltip" class="chart-tooltip" hidden aria-hidden="true"></div></div><div class="chart-reference" id="chartReference" hidden></div><span id="chartHelp" class="sr-only">Focus the chart and use the left and right arrow keys to review recorded measurements, or Home and End for the first and last result. The complete results are available in the table.</span><span id="chartAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
+<div id="chartEmpty" class="empty-state" role="status">Retrieving measurements…</div><div id="chartBox" class="chartbox" hidden><svg id="chart" class="trend-svg" xmlns="http://www.w3.org/2000/svg" role="img" tabindex="0" aria-label="Historical laboratory results" aria-describedby="chartReference chartHelp"></svg><div id="chartGuide" class="chart-guide" hidden></div><div id="chartMarker" class="chart-marker" hidden></div><div id="chartTooltip" class="chart-tooltip" hidden aria-hidden="true"></div></div><div class="chart-reference" id="chartReference" hidden></div><span id="chartHelp" class="sr-only">Focus the chart and use the left and right arrow keys to review recorded measurements, or Home and End for the first and last result. The complete results are available in the table.</span><span id="chartAnnouncement" class="sr-only" role="status" aria-live="polite"></span>
 </section>
-<section class="panel chartpanel" aria-label="Blood Pressure Trends"><h3 class="mini-title icon-heading" data-icon="heart">Blood Pressure (mmHg)</h3><div id="bpEmpty" class="empty-state" role="status">Retrieving measurements…</div><div class="chartbox mini-chart" id="bpBox" hidden><canvas id="bpChart" role="img" aria-label="Systolic and diastolic blood pressure history"></canvas></div><p id="bpLegend" class="mini-caption" hidden><span class="mini-line" style="background:#176e75"></span>Systolic &nbsp; <span class="mini-line" style="background:#245bd6"></span>Diastolic (dashed)</p></section>
-<section class="panel chartpanel" aria-label="LDL Cholesterol Trends"><h3 class="mini-title icon-heading" data-icon="lipid">LDL Cholesterol (mg/dL)</h3><div id="ldlEmpty" class="empty-state" role="status">Retrieving measurements…</div><div class="chartbox mini-chart" id="ldlBox" hidden><canvas id="ldlChart" role="img" aria-label="LDL cholesterol history"></canvas></div><span id="ldlLegend" class="sr-only" hidden>Detailed measurements in the recorded measurements table.</span></section>
+<section class="panel chartpanel" aria-label="Blood Pressure Trends"><h3 class="mini-title icon-heading" data-icon="heart">Blood Pressure (mmHg)</h3><div id="bpEmpty" class="empty-state" role="status">Retrieving measurements…</div><div class="chartbox mini-chart" id="bpBox" hidden><svg id="bpChart" class="trend-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Systolic and diastolic blood pressure history"></svg></div><p id="bpLegend" class="mini-caption" hidden><span class="mini-line" style="background:#176e75"></span>Systolic &nbsp; <span class="mini-line" style="background:repeating-linear-gradient(to right,#245bd6 0 6px,transparent 6px 10px)"></span>Diastolic (dashed)</p></section>
+<section class="panel chartpanel" aria-label="LDL Cholesterol Trends"><h3 class="mini-title icon-heading" data-icon="lipid">LDL Cholesterol (mg/dL)</h3><div id="ldlEmpty" class="empty-state" role="status">Retrieving measurements…</div><div class="chartbox mini-chart" id="ldlBox" hidden><svg id="ldlChart" class="trend-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LDL cholesterol history"></svg></div><span id="ldlLegend" class="sr-only" hidden>Detailed measurements in the recorded measurements table.</span></section>
 </div>
 <div class="sectionhead"><h2 class="sectiontitle icon-heading" data-icon="lab">Laboratory Monitoring</h2></div>
 <div class="group-grid">
@@ -312,7 +319,11 @@ function yearTicks(firstYear,lastYear,plotWidth){
   const span=lastYear-firstYear+1,capacity=Math.max(1,Math.floor(plotWidth/76));
   const raw=span/capacity,step=Math.max(1,[1,2,3,5,10,15,20,25,50,100].find(v=>v>=raw)||Math.ceil(raw/100)*100);
   const years=[];for(let year=firstYear;year<=lastYear;year+=step)years.push(year);
-  if(years.at(-1)!==lastYear&&(lastYear-years.at(-1))>=step*.7)years.push(lastYear);
+  if(years.at(-1)!==lastYear){
+    const gap=(lastYear-years.at(-1))*plotWidth/span;
+    if(gap>=68)years.push(lastYear);
+    else if(years.length>1)years[years.length-1]=lastYear;
+  }
   return years;
 }
 // Use the actual observed date span for single-year histories. A single
@@ -331,6 +342,75 @@ function chartTimeAxis(dates,x0,x1){
   }));
   return {firstYear,lastYear,x,ticks};
 }
+// Render trends as vector SVG so strokes and labels stay crisp at browser zoom.
+// Each plotted path contains every observation. Markers adapt to local spacing.
+const SVG_NS='http://www.w3.org/2000/svg';
+function svgElement(name,attrs={},value){
+  const node=document.createElementNS(SVG_NS,name);
+  for(const [key,val] of Object.entries(attrs)) node.setAttribute(key,String(val));
+  if(value!==undefined)node.textContent=String(value);
+  return node;
+}
+function beginVectorChart(svg,box){
+  const w=box.clientWidth,h=box.clientHeight;
+  if(w<100||h<100)return null;
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  svg.replaceChildren();
+  return {w,h};
+}
+function vectorText(svg,x,y,value,anchor,baseline='middle'){
+  const node=svgElement('text',{x,y,'text-anchor':anchor,'dominant-baseline':baseline,'aria-hidden':'true'},value);
+  svg.append(node);return node;
+}
+function chartTextWidth(svg,labels){
+  let widest=0;
+  for(const label of labels){
+    const tmp=vectorText(svg,0,0,label,'start');
+    const width=typeof tmp.getComputedTextLength==='function'?tmp.getComputedTextLength():String(label).length*8.2;
+    widest=Math.max(widest,width||String(label).length*8.2);tmp.remove();
+  }
+  return widest;
+}
+function vectorAxes(svg,bounds,yTicks,yy,format,timeTicks,ref){
+  const {x0,x1,y0,y1}=bounds;
+  if(ref){const thresholdY=yy(ref.diagnostic);
+    svg.append(svgElement('rect',{x:x0,y:y0,width:x1-x0,height:Math.max(0,thresholdY-y0),fill:'#fff4da','aria-hidden':'true'}));
+  }
+  for(const value of yTicks){
+    const y=yy(value);
+    svg.append(svgElement('line',{x1:x0,y1:y,x2:x1,y2:y,stroke:'#e1e8f1','stroke-width':1,'aria-hidden':'true'}));
+    vectorText(svg,x0-10,y,format(value),'end');
+  }
+  for(const tick of timeTicks)vectorText(svg,tick.x,y1+20,tick.year,'middle');
+  if(ref)svg.append(svgElement('line',{x1:x0,y1:yy(ref.diagnostic),x2:x1,y2:yy(ref.diagnostic),stroke:'#956811','stroke-width':1.6,'stroke-dasharray':'7 5','aria-hidden':'true'}));
+  svg.append(svgElement('path',{d:'M '+x0+' '+y0+' V '+y1+' H '+x1,fill:'none',stroke:'#aebdcb','stroke-width':1.15,'aria-hidden':'true'}));
+}
+function pointMarkerRadius(points,i){
+  if(points.length===1)return 4.2;
+  const p=points[i];
+  const gap=Math.min(...[points[i-1],points[i+1]].filter(Boolean).map(q=>Math.hypot(p.x-q.x,p.y-q.y)));
+  // Leave separation between neighboring markers; the intact path still represents
+  // very close observations and every reading remains available for point selection.
+  const radius=Math.min(3.1,gap*.36);
+  return radius>=1.45?radius:0;
+}
+function vectorSeries(svg,points,color,dash=[]){
+  if(!points.length)return;
+  if(points.length>1){
+    const attrs={class:'series-line',d:points.map((p,i)=>(i?'L ':'M ')+p.x+' '+p.y).join(' '),stroke:color,'stroke-width':1.9,'aria-hidden':'true'};
+    if(dash.length)attrs['stroke-dasharray']=dash.join(' ');
+    svg.append(svgElement('path',attrs));
+  }
+  // Coincident observations share one visual marker, not a stack of circles.
+  // The raw readings remain separate in the path, point navigator and table.
+  const unique=[...new Map(points.map(p=>[p.x.toFixed(3)+'|'+p.y.toFixed(3),p])).values()];
+  for(let i=0;i<unique.length;i++){
+    const radius=pointMarkerRadius(unique,i);if(!radius)continue;
+    const p=unique[i];svg.append(svgElement('circle',{cx:p.x,cy:p.y,r:radius,fill:color,'aria-hidden':'true'}));
+  }
+}
+function chartYearDescription(first,last){return first===last?String(first):first+' to '+last}
 function hideChartSelection(){for(const id of ['chartTooltip','chartGuide','chartMarker'])$(id).hidden=true;selectedPoint=-1}
 function drawChart(){
   if(state.activeTab!=='glycemic')return;
@@ -340,42 +420,22 @@ function drawChart(){
   const ref=rows.length?referenceConfig(rows[0]):null;renderReference(ref);
   empty.classList.toggle('error-state',!!state.errors.lab);
   if(!rows.length){empty.textContent=state.errors.lab?'Unable to retrieve monitoring results.':state.loading.lab?'Retrieving measurements…':'No dated, finalized numeric results for the supported measurements.';return}
-  const c=$('chart'),w=box.clientWidth,h=box.clientHeight;if(w<80||h<80)return;
-  const dpr=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
-  const ctx=c.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+  const c=$('chart'),size=beginVectorChart(c,box);if(!size)return;
+  const {w,h}=size;
   const values=rows.map(r=>r.num),scale=yScale(values,ref),dates=rows.map(r=>dateValue(r.date));
-  ctx.font='14px system-ui';const decimals=Math.min(7,Math.max(0,-Math.floor(Math.log10(scale.step))+1));
+  const decimals=Math.min(7,Math.max(0,-Math.floor(Math.log10(scale.step))+1));
   const tickFmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:decimals});
-  const labelWidth=Math.max(...scale.ticks.map(v=>ctx.measureText(tickFmt.format(v)).width));
-  const x0=Math.max(50,labelWidth+21),x1=w-21,y0=20,y1=h-43;
+  const format=v=>tickFmt.format(v);
+  const labelWidth=chartTextWidth(c,scale.ticks.map(format));
+  const x0=Math.max(50,labelWidth+20),x1=w-18,y0=18,y1=h-40;
   if(x1<=x0||y1<=y0)return;
   plotBounds={x0,x1,y0,y1};
   const {firstYear,lastYear,x:xx,ticks:timeTicks}=chartTimeAxis(dates,x0,x1);
   const yy=v=>y1-(v-scale.lo)/(scale.hi-scale.lo)*(y1-y0);
-  // Reference shading extends from the diagnostic cutoff to the top of the chart.
-  // Shading represents a diagnostic reference, not a determination of the individual patient’s diagnosis.
-  if(ref){
-    const diagnosticY=yy(ref.diagnostic);
-    ctx.fillStyle='#fff4da';ctx.fillRect(x0,y0,x1-x0,Math.max(0,diagnosticY-y0));
-  }
-  // Subtle, evenly spaced horizontal grid lines and clearly labeled numeric scale.
-  ctx.font='14px system-ui';ctx.textBaseline='middle';ctx.textAlign='right';
-  for(const v of scale.ticks){const y=yy(v);ctx.strokeStyle='#e1e8f1';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();ctx.fillStyle='#4d6179';ctx.fillText(tickFmt.format(v),x0-11,y)}
-  ctx.textAlign='center';ctx.textBaseline='top';
-  for(const tick of timeTicks){ctx.fillStyle='#4d6179';ctx.fillText(String(tick.year),tick.x,y1+11)}
-  if(ref){
-    ctx.save();ctx.setLineDash([7,5]);ctx.strokeStyle='#9b6a10';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,yy(ref.diagnostic));ctx.lineTo(x1,yy(ref.diagnostic));ctx.stroke();
-    ctx.restore();
-  }
-  ctx.strokeStyle='#b8c6d5';ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0,y1);ctx.lineTo(x1,y1);ctx.stroke();
-  // Chart points use original numeric FHIR values on the true chronological time scale.
-  ctx.save();ctx.beginPath();ctx.rect(x0-6,y0-6,x1-x0+12,y1-y0+12);ctx.clip();
-  ctx.strokeStyle='#176e75';ctx.lineWidth=2.7;ctx.lineJoin='round';ctx.lineCap='round';ctx.beginPath();
-  rows.forEach((r,i)=>{const x=xx(dateValue(r.date)),y=yy(r.num);plottedPoints.push({x,y,r});i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
-  const radius=rows.length>100?2.6:rows.length>40?3.5:4.5;
-  for(const p of plottedPoints){ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fillStyle='#087f80';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.25;ctx.stroke()}
-  ctx.restore();
-  c.setAttribute('aria-label',rows[0].label+' history in '+rows[0].unit+', '+rows.length+' measurements, '+firstYear+' to '+lastYear);
+  vectorAxes(c,plotBounds,scale.ticks,yy,format,timeTicks,ref);
+  plottedPoints=rows.map(r=>({x:xx(dateValue(r.date)),y:yy(r.num),r}));
+  vectorSeries(c,plottedPoints,'#176e75');
+  c.setAttribute('aria-label',rows[0].label+' history in '+rows[0].unit+', '+rows.length+' '+(rows.length===1?'measurement':'measurements')+', '+chartYearDescription(firstYear,lastYear));
   if(document.activeElement===c)showChartPoint(plottedPoints.length-1,true);
 }
 function showChartPoint(index,announce=false){
@@ -391,12 +451,28 @@ function showChartPoint(index,announce=false){
 }
 function selectPointerPoint(e){
   if(!plotBounds||!plottedPoints.length)return;
-  const rect=$('chart').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+  const chart=$('chart'),rect=chart.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const x=(e.clientX-rect.left)*chart.clientWidth/rect.width,y=(e.clientY-rect.top)*chart.clientHeight/rect.height;
   if(x<plotBounds.x0-8||x>plotBounds.x1+8||y<plotBounds.y0-8||y>plotBounds.y1+8){if(document.activeElement!==$('chart'))hideChartSelection();return}
   let nearest=Infinity,index=-1;for(let i=0;i<plottedPoints.length;i++){const p=plottedPoints[i],distance=Math.hypot(p.x-x,p.y-y);if(distance<nearest){nearest=distance;index=i}}
   if(index>=0)showChartPoint(index,e.type==='pointerdown');
 }
-$('series').onchange=drawChart;window.addEventListener('resize',()=>{drawChart();drawMiniCharts()});
+$('series').onchange=drawChart;
+let pendingChartLayout=0;
+function scheduleChartLayout(){
+  if(pendingChartLayout)return;
+  pendingChartLayout=requestAnimationFrame(()=>{
+    pendingChartLayout=0;
+    drawChart();
+    if(typeof drawMiniCharts==='function')drawMiniCharts();
+  });
+}
+window.addEventListener('resize',scheduleChartLayout);
+if(typeof ResizeObserver==='function'){
+  const chartLayoutObserver=new ResizeObserver(scheduleChartLayout);
+  for(const id of ['chartBox','bpBox','ldlBox'])chartLayoutObserver.observe($(id));
+}
 $('chart').addEventListener('pointermove',selectPointerPoint);
 $('chart').addEventListener('pointerdown',selectPointerPoint);
 $('chart').addEventListener('pointerleave',()=>{if(document.activeElement!==$('chart'))hideChartSelection()});
@@ -437,7 +513,8 @@ for(const [id,kind] of [['labFilter','lab'],['condSearch','cond'],['condStatus',
 async function loadType(type,kind){try{const records=await collect(type);if(kind==='lab'){state.rawObservations=records;state.labs=observationRecords(records);}else if(kind==='cond')state.conditions=records.sort((a,b)=>Number(b.clinicalStatus?.coding?.[0]?.code==='active')-Number(a.clinicalStatus?.coding?.[0]?.code==='active')||sortDate(a.onsetDateTime||a.recordedDate,b.onsetDateTime||b.recordedDate));else if(kind==='med')state.meds=records.sort((a,b)=>sortDate(a.authoredOn,b.authoredOn));else state[({procedure:'procedures',immunization:'immunizations',plan:'plans',goal:'goals'})[kind]]=records}catch(e){state.errors[kind]=e.message}finally{state.loading[kind]=false;if(kind==='lab'){metric('a1c','a1cValue','a1cMeta');metric('glucose','glucoseValue','glucoseMeta');buildSeries();renderMonitoring()}if(kind==='cond')renderConditionOverview();if(['cond','plan','goal'].includes(kind))renderManagement();if(['procedure','immunization','lab'].includes(kind))renderPreventive();renderTables()}}
 async function start(){try{({base:BASE}=await requireSmart());if(!/^[A-Za-z0-9.-]{1,64}$/.test(patientID))throw Error('Select a valid patient from the directory.');const p=await getJSON('/Patient/'+encodeURIComponent(patientID));if(p.resourceType!=='Patient'||p.id!==patientID)throw Error('Patient resource did not match.');renderIdentity(p);$('workspace').hidden=false;await Promise.all([loadType('Observation','lab'),loadType('Condition','cond'),loadType('MedicationRequest','med'),loadType('Procedure','procedure'),loadType('Immunization','immunization'),loadType('CarePlan','plan'),loadType('Goal','goal')])}catch(e){$('fatal').hidden=false;$('fatal').textContent='Patient dashboard unavailable: '+e.message;$('workspace').hidden=true;$('dashboardSignIn').hidden=false}}
 </script>
-<script src="./clinical.js?v=20261219-year-axis"></script>
+<script src="./clinical.js?v=20261219-vector-trends"></script>
 <script>start();</script>
 </body></html>
+
 

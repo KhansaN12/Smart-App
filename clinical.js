@@ -37,8 +37,17 @@ function summaryTable(id,defs){
     const entries=byUnit.size>1?[...byUnit.values()].map(r=>({r,label:label+' ('+prettyUnit(r.unit)+')'})):[{r:latestNumeric(codes),label}];
     for(const entry of entries){
     const r=entry.r,prior=matchingPrior(r),row=el('tr');td(row,entry.label);
-    for(const x of [r,prior]){
-      const cell=el('td');if(x){cell.append(el('strong',resultText(x)));cell.title=rawTitle(x)+' · Recorded '+dateDisplay(x.date);cell.setAttribute('aria-label',resultText(x)+'; recorded '+dateDisplay(x.date))}else cell.append(missingValue(availableText('lab')));row.append(cell);
+    for(const [column,x] of [r,prior].entries()){
+      const cell=el('td');
+      if(x){
+        const number=[x.comparator,formatNumber(x.quantityValue)].filter(Boolean).join(' ');
+        const unit=prettyUnit(x.unit);
+        cell.append(el('span',number,'lab-value '+(column===0?'latest':'previous')));
+        if(unit)cell.append(document.createTextNode(' '),el('span',unit,'lab-unit'));
+        cell.title=rawTitle(x)+' · Recorded '+dateDisplay(x.date);
+        cell.setAttribute('aria-label',resultText(x)+'; recorded '+dateDisplay(x.date));
+      }else cell.append(missingValue(availableText('lab')));
+      row.append(cell);
     }
     body.append(row);
     }
@@ -92,24 +101,21 @@ function drawMini(prefix,sets,description){
   const rows=sets.flatMap(s=>s.rows);box.hidden=!rows.length;empty.hidden=!!rows.length;legend.hidden=!rows.length;
   empty.classList.toggle('error-state',!!state.errors.lab);
   if(!rows.length){empty.textContent=state.loading.lab?'Retrieving measurements…':state.errors.lab?'Unable to retrieve measurements.':'No matching finalized, dated measurements recorded.';return}
-  const w=box.clientWidth,h=box.clientHeight;if(w<80||h<80)return;
-  const dpr=Math.min(window.devicePixelRatio||1,2);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
-  const ctx=c.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+  const size=beginVectorChart(c,box);if(!size)return;
+  const {w,h}=size;
   const values=rows.map(r=>r.num),max=Math.max(...values),min=Math.min(...values);
   // Include the full observed range with a zero baseline to avoid visual exaggeration.
   const lo=Math.min(0,min),step=niceStep(Math.max(max*1.08-lo,1),4);
   const lower=Math.floor(lo/step)*step,upper=Math.max(lower+step,Math.ceil(max*1.08/step)*step);
   const ticks=[];for(let i=0;i<=Math.round((upper-lower)/step);i++)ticks.push(lower+i*step);
-  const dates=rows.map(r=>dateValue(r.date)),x0=55,x1=w-18,y0=18,y1=h-38;
+  const dates=rows.map(r=>dateValue(r.date));
+  const x0=Math.max(50,chartTextWidth(c,ticks.map(formatNumber))+20),x1=w-18,y0=18,y1=h-40;
   if(x1<=x0||y1<=y0)return;
   const {firstYear:first,lastYear:last,x:xx,ticks:timeTicks}=chartTimeAxis(dates,x0,x1);
   const yy=v=>y1-(v-lower)/(upper-lower)*(y1-y0);
-  ctx.font='14px system-ui';ctx.textAlign='right';ctx.textBaseline='middle';
-  for(const t of ticks){const y=yy(t);ctx.strokeStyle='#e1e8f1';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();ctx.fillStyle='#53677e';ctx.fillText(formatNumber(t),x0-7,y)}
-  ctx.textAlign='center';ctx.textBaseline='top';for(const tick of timeTicks)ctx.fillText(String(tick.year),tick.x,y1+8);
-  ctx.strokeStyle='#b8c6d5';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0,y1);ctx.lineTo(x1,y1);ctx.stroke();
-  for(const s of sets){ctx.save();ctx.strokeStyle=s.color;ctx.lineWidth=2;ctx.setLineDash(s.dash||[]);ctx.beginPath();s.rows.forEach((r,i)=>{const x=xx(dateValue(r.date)),y=yy(r.num);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.setLineDash([]);for(const r of s.rows){ctx.beginPath();ctx.arc(xx(dateValue(r.date)),yy(r.num),2.6,0,Math.PI*2);ctx.fillStyle=s.color;ctx.fill()}ctx.restore()}
-  c.setAttribute('aria-label',description+', '+first+' to '+last+'. Detailed measurements are available in the recorded measurements table.');
+  vectorAxes(c,{x0,x1,y0,y1},ticks,yy,formatNumber,timeTicks,null);
+  for(const s of sets){vectorSeries(c,s.rows.map(r=>({x:xx(dateValue(r.date)),y:yy(r.num)})),s.color,s.dash)}
+  c.setAttribute('aria-label',description+', '+chartYearDescription(first,last)+'. Detailed measurements are available in the recorded measurements table.');
 }
 function hasCode(concept,code,system){return concept?.coding?.some(c=>c.code===code&&(!system||c.system===system))}
 function isDiabetesCode(code){
@@ -199,4 +205,5 @@ function renderPreventive(){
   }
   monitoringTable($('preventiveSummary'),['Preventive Care','Status','Last Recorded'],rows);
 }
+
 
