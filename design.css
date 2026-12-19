@@ -146,3 +146,58 @@ tbody tr:nth-child(even){background:#f8fafb}
 .metric .measure{font-variant-numeric:tabular-nums}
 .compact-table td:nth-child(n+2){font-variant-numeric:tabular-nums}
 
+
+/* Shared account controls: a consistent clinical header on both pages. */
+.app-header{display:flex;align-items:center;justify-content:space-between;gap:18px;position:relative;z-index:5}
+.app-header .logo{min-width:0}
+.clinician-account{position:relative;flex:0 0 auto;margin-left:auto;color:#f4f8fb;font-size:.875rem}
+.clinician-account[hidden]{display:none!important}
+.account-trigger{list-style:none;display:flex;align-items:center;gap:11px;cursor:pointer;border:1px solid #5b798d;border-radius:10px;padding:9px 12px;background:#ffffff09;min-height:52px}
+.account-trigger::-webkit-details-marker{display:none}
+.account-trigger::marker{content:""}
+.account-trigger:hover,.clinician-account[open] .account-trigger{background:#ffffff14;border-color:#8ab5ba}
+.account-trigger:focus-visible,.account-menu button:focus-visible{outline:3px solid #88e4d8;outline-offset:3px}
+.account-avatar{width:35px;height:35px;display:grid;place-items:center;background:#dff3ef;color:#176f68;border-radius:50%;flex:none}
+.account-avatar .ui-icon{width:21px;height:21px}
+.account-identity{display:grid;gap:1px;min-width:0;max-width:225px;text-align:left;line-height:1.35}
+.account-identity strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-weight:650;font-size:.9rem}
+.account-identity>span{font-size:.76rem;color:#d5e4ed}
+.account-chevron{display:flex;align-items:center;margin-left:5px}
+.account-chevron .ui-icon{height:17px;width:17px;transition:transform .15s}
+.clinician-account[open] .account-chevron .ui-icon{transform:rotate(180deg)}
+.account-menu{position:absolute;top:calc(100% + 8px);right:0;width:190px;padding:6px;background:#fff;border:1px solid #cddce3;border-radius:10px;box-shadow:0 7px 24px #102a4533;z-index:10}
+.account-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;background:transparent;border:0;border-radius:6px;padding:10px 12px;text-align:left;color:#a52d35;font:inherit;font-weight:650;cursor:pointer}
+.account-menu button:hover{background:#fff0f0}
+.account-menu button .ui-icon{width:19px;height:19px}
+@media(max-width:650px){.app-header{gap:10px;flex-wrap:wrap}.app-header .brand-description{font-size:.75rem}.account-trigger{padding:7px 9px;min-height:44px}.account-avatar{width:30px;height:30px}.account-identity{max-width:155px}.account-identity strong{font-size:.82rem}}
+@media(max-width:450px){.app-header .brand-description{display:none}.account-identity{max-width:128px}.account-avatar{display:none}.account-trigger{gap:5px}.app-header .wordmark{font-size:23px}}
+/* Application landing page — no patient data or authentication required. */
+.landing{margin:0;min-height:100vh;background:#edf3f6;color:#172e45;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+.landing *{box-sizing:border-box}
+.landing-header{display:flex;align-items:center}
+.landing .logo{display:flex;align-items:center;gap:13px;color:#fff}
+.landing .logo-mark{position:relative;width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:linear-gradient(145deg,#2f6ae1,#146f9e 65%,#0b9290)}
+.landing .logo-drop{position:absolute;width:23px;height:23px;left:10.5px;top:12px;background:#fff;border-radius:2px 75% 75% 75%;transform:rotate(45deg)}
+.landing .logo-pulse{position:absolute;width:20px;height:12px;left:12px;top:18px;background:#126e98;clip-path:polygon(0 45%,25% 45%,40% 8%,57% 85%,70% 45%,100% 45%,100% 65%,78% 65%,56% 100%,39% 38%,33% 65%,0 65%)}
+.landing .brand-text{display:grid;gap:4px;line-height:1.2}
+.landing .wordmark{font-size:27px;letter-spacing:-.8px;font-weight:770;color:#fff}
+.landing .wordmark>span{color:#a8e7dc}
+.landing-main{max-width:520px;margin:clamp(38px,8vh,100px) auto;padding:0 20px 40px}
+.landing-card{padding:clamp(24px,5vw,36px);text-align:left;box-shadow:0 15px 45px #193c5010}
+.landing-emblem{display:grid;place-items:center;width:55px;height:55px;border-radius:14px;background:#dff3ef;color:#0c756b;margin-bottom:20px}
+.landing-emblem .ui-icon{width:28px;height:28px}
+.landing-card h1{margin:0 0 10px;font-size:1.75rem;line-height:1.2}
+.landing-card p{margin:0 0 24px;color:#52677a;font-size:.95rem}
+.landing-primary{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 18px;background:#0c766d;color:#fff;border-radius:8px;font-weight:650;text-decoration:none}
+.landing-primary:hover{background:#095c55;text-decoration:none}
+.landing-primary:focus-visible,.landing-secondary:focus-visible{outline:3px solid #1469d0;outline-offset:3px}
+.landing-secondary{font-weight:650;color:#20569e}
+.landing-status{border-top:1px solid #dbe5eb;margin-top:25px;padding-top:20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.875rem}
+.landing-status-label{font-weight:650;color:#29465a}
+.landing-status-value{display:flex;align-items:center;gap:5px;color:#09685e;font-weight:650}
+.landing-status-value .ui-icon{width:18px;height:18px}
+.landing-card .landing-note{margin:8px 0 0;font-size:.8rem;color:#607588;line-height:1.45}
+.landing-feedback{padding:10px 12px;border-radius:7px;background:#e7f3ee;color:#145f50!important;font-weight:600;margin:0 0 20px!important}
+.landing-feedback[hidden]{display:none}
+.landing-footer{text-align:center;color:#607588;font-size:.8rem;margin:18px 0 0}
+

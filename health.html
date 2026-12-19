@@ -1,15 +1,20 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Health Check | SMART Patient App</title>
-</head>
-<body>
-  <main>
-    <h1>Health Check</h1>
-    <p>OK. Static hosting is working and I am awesome.</p>
-    <p><a href="./">Back to the app</a></p>
-  </main>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinician Sign-In | GlycoAtlas</title><link rel="stylesheet" href="./design.css?v=20261219-account"></head>
+<body class="landing">
+<header class="landing-header"><div class="logo"><span class="logo-mark" aria-hidden="true"><span class="logo-drop"></span><span class="logo-pulse"></span></span><div class="brand-text"><span class="wordmark">Glyco<span>Atlas</span></span><span class="brand-description">Glycemic Trends, Clinical History, and Medication Review.</span></div></div></header>
+<main class="landing-main">
+  <section class="landing-card panel" aria-labelledby="landingTitle">
+    <div class="landing-emblem" data-icon="user"></div>
+    <h1 id="landingTitle">Clinician Sign-In</h1>
+    <p>Access the diabetes patient directory and clinical dashboard through SMART on FHIR.</p>
+    <p class="landing-feedback" role="status" id="landingFeedback" hidden></p>
+    <a href="./launch.html?v=20261219-account" class="landing-primary" data-icon="login">Sign In</a>
+    <div class="landing-status"><span class="landing-status-label">Health Check</span><span class="landing-status-value" data-icon="check">Hosting Operational</span></div>
+    <p class="landing-note">Static hosting is working. SMART authorization and FHIR access are checked when you sign in.</p>
+  </section>
+  <p class="landing-footer">SMART on FHIR R4 · Educational Sandbox</p>
+</main>
+<script src="./ui.js?v=20261219-account"></script>
+<script>const status=new URLSearchParams(location.search).get('status');const feedback=document.getElementById('landingFeedback');if(status==='signed-out'||status==='sign-in-required'){feedback.textContent=status==='signed-out'?'You have signed out.':'Please sign in to continue.';feedback.hidden=false;}</script>
+</body></html>

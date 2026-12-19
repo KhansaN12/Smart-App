@@ -74,12 +74,19 @@ main{max-width:1920px;margin:auto;padding:24px max(24px,4.2%) 36px}.topline{disp
 @media(max-width:1250px){.trend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trend-grid>.chartpanel:first-child{grid-column:1/-1}.trend-grid .chartbox{height:285px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:850px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.group-grid{grid-template-columns:1fr}.plan-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.trend-grid{grid-template-columns:1fr}.trend-grid>.chartpanel:first-child{grid-column:auto}.trend-grid .chartbox{height:270px}.metric{padding:13px}.metric .measure{font-size:24px}.metric .meta{font-size:12px}.clinical-group{padding:16px}.plan-card{padding:12px}.compact-table td,.compact-table th{padding:8px 5px}}
-</style><link rel="stylesheet" href="./design.css?v=20261219-polish"></head>
+</style><link rel="stylesheet" href="./design.css?v=20261219-account"></head>
 <body class="patient-dashboard">
-<header><div class="logo"><span class="logo-mark" aria-hidden="true"><span class="logo-drop"></span><span class="logo-pulse"></span></span><div class="brand-text"><span class="wordmark">Glyco<span>Atlas</span></span><span class="brand-description">Glycemic Trends, Clinical History, and Medication Review.</span></div></div></header>
+<header class="app-header"><div class="logo"><span class="logo-mark" aria-hidden="true"><span class="logo-drop"></span><span class="logo-pulse"></span></span><div class="brand-text"><span class="wordmark">Glyco<span>Atlas</span></span><span class="brand-description">Glycemic Trends, Clinical History, and Medication Review.</span></div></div>
+<details id="clinicianAccount" class="clinician-account" hidden>
+  <summary class="account-trigger" aria-label="Clinician account">
+    <span class="account-avatar" data-icon="user"></span><span class="account-identity"><strong id="clinicianName">Clinician</strong><span id="clinicianRole" hidden>Clinician</span></span><span class="account-chevron" data-icon="chevron"></span>
+  </summary>
+  <div class="account-menu"><button type="button" id="signOutButton" data-icon="logout">Sign Out</button></div>
+</details>
+</header>
 <main>
-<div class="topline"><a class="back" data-icon="back" href="./index.html?return=1&v=20261219-polish">Back to Patient Directory</a></div>
-<div id="fatal" class="notice" hidden role="alert"></div><div id="dashboardSignIn" hidden style="margin:12px 0"><a class="back" href="./launch.html?v=clinician2">Sign In Again</a></div>
+<div class="topline"><a class="back" data-icon="back" href="./index.html?return=1&v=20261219-account">Back to Patient Directory</a></div>
+<div id="fatal" class="notice" hidden role="alert"></div><div id="dashboardSignIn" hidden style="margin:12px 0"><a class="back" href="./health.html?v=20261219-account">Sign In Again</a></div>
 <div id="workspace" hidden>
 <section class="panel" aria-label="Patient Information">
 <div class="patient-banner">
@@ -136,8 +143,8 @@ main{max-width:1920px;margin:auto;padding:24px max(24px,4.2%) 36px}.topline{disp
 <footer>SMART on FHIR R4 synthetic sandbox · Read-only educational prototype. Only records returned by the sandbox are shown. Missing records do not establish an absence of disease, tests, or treatment.</footer>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-<script src="./smart.js?v=1"></script>
-<script src="./ui.js?v=20261218-graphs"></script>
+<script src="./smart.js?v=20261219-account"></script>
+<script src="./ui.js?v=20261219-account"></script>
 <script>
 let BASE;
 const $=id=>document.getElementById(id);
@@ -512,11 +519,12 @@ function dose(r){return (r.dosageInstruction||[]).map(d=>{
 function renderTables(kind){if(!kind||kind==='lab'){const q=$('labFilter').value;pageRows('lab',state.labs.filter(r=>!q||r.kind===q),(t,r)=>{td(t,nameNode(r.display,'LOINC '+r.code));td(t,resultText(r)).title='Recorded value: '+r.raw+' · Observation/'+r.id;td(t,r.date?dateDisplay(r.date):r.issued?'Not Recorded (Issued '+dateDisplay(r.issued)+')':'Not Recorded');td(t,statusBadge(r.status))})}if(!kind||kind==='cond'){const cs=$('condStatus').value,cq=$('condSearch').value.trim().toLowerCase(),cg=$('condGroup').value;pageRows('cond',state.conditions.filter(r=>{const s=r.clinicalStatus?.coding?.[0]?.code||'unknown';return (!cg||conditionGroup(r)===cg)&&(!cs||s===cs)&&(!cq||concept(r.code).toLowerCase().includes(cq))}),(t,r)=>{td(t,nameNode(concept(r.code)||'Condition Not Recorded',conditionHeadings[conditionGroup(r)])).title=codeLabel(r.code);td(t,statusBadge(r.clinicalStatus?.coding?.[0]?.code||'unknown'));td(t,dateDisplay(r.onsetDateTime||r.onsetPeriod?.start||r.onsetString));td(t,dateDisplay(r.recordedDate))})}if(!kind||kind==='med'){const ms=$('medStatus').value,mq=$('medSearch').value.trim().toLowerCase(),mg=$('medGroup').value;pageRows('med',state.meds.filter(r=>(!mg||medGroup(r)===mg)&&(!ms||(r.status||'unknown')===ms)&&(!mq||medName(r).toLowerCase().includes(mq))),(t,r)=>{td(t,nameNode(medName(r),medGroup(r)==='diabetes'?'Linked to recorded diabetes':codeLabel(r.medicationCodeableConcept)));td(t,dose(r));td(t,dateDisplay(r.authoredOn));td(t,statusBadge(r.status||'unknown'))})}}
 for(const [id,kind] of [['labFilter','lab'],['condSearch','cond'],['condStatus','cond'],['condGroup','cond'],['medSearch','med'],['medStatus','med'],['medGroup','med']])$(id).addEventListener('input',()=>{state.pages[kind]=1;renderTables(kind)});
 async function loadType(type,kind){try{const records=await collect(type);if(kind==='lab'){state.rawObservations=records;state.labs=observationRecords(records);}else if(kind==='cond')state.conditions=records.sort((a,b)=>Number(b.clinicalStatus?.coding?.[0]?.code==='active')-Number(a.clinicalStatus?.coding?.[0]?.code==='active')||sortDate(a.onsetDateTime||a.recordedDate,b.onsetDateTime||b.recordedDate));else if(kind==='med')state.meds=records.sort((a,b)=>sortDate(a.authoredOn,b.authoredOn));else state[({procedure:'procedures',immunization:'immunizations',plan:'plans',goal:'goals'})[kind]]=records}catch(e){state.errors[kind]=e.message}finally{state.loading[kind]=false;if(kind==='lab'){metric('a1c','a1cValue','a1cMeta');metric('glucose','glucoseValue','glucoseMeta');buildSeries();renderMonitoring()}if(kind==='cond'){renderConditionOverview();renderTables('cond');if(!state.loading.med)renderTables('med')}if(['plan','goal'].includes(kind))renderManagement();if(['procedure','immunization','lab'].includes(kind))renderPreventive();if(kind==='lab'||kind==='med')renderTables(kind)}}
-async function start(){try{({base:BASE}=await requireSmart());if(!/^[A-Za-z0-9.-]{1,64}$/.test(patientID))throw Error('Select a valid patient from the directory.');const p=await getJSON('/Patient/'+encodeURIComponent(patientID));if(p.resourceType!=='Patient'||p.id!==patientID)throw Error('Patient resource did not match.');renderIdentity(p);$('workspace').hidden=false;await Promise.all([loadType('Observation','lab'),loadType('Condition','cond'),loadType('MedicationRequest','med'),loadType('Procedure','procedure'),loadType('Immunization','immunization'),loadType('CarePlan','plan'),loadType('Goal','goal')])}catch(e){$('fatal').hidden=false;$('fatal').textContent='Patient dashboard unavailable: '+e.message;$('workspace').hidden=true;$('dashboardSignIn').hidden=false}}
+async function start(){try{let session;try{session=await requireSmart()}catch(error){goToLanding('sign-in-required');return}BASE=session.base;setupClinicianAccount(session.client);if(!/^[A-Za-z0-9.-]{1,64}$/.test(patientID))throw Error('Select a valid patient from the directory.');const p=await getJSON('/Patient/'+encodeURIComponent(patientID));if(p.resourceType!=='Patient'||p.id!==patientID)throw Error('Patient resource did not match.');renderIdentity(p);$('workspace').hidden=false;await Promise.all([loadType('Observation','lab'),loadType('Condition','cond'),loadType('MedicationRequest','med'),loadType('Procedure','procedure'),loadType('Immunization','immunization'),loadType('CarePlan','plan'),loadType('Goal','goal')])}catch(e){$('fatal').hidden=false;$('fatal').textContent='Patient dashboard unavailable: '+e.message;$('workspace').hidden=true;$('dashboardSignIn').hidden=false}}
 </script>
 <script src="./clinical.js?v=20261219-polish"></script>
 <script>start();</script>
 </body></html>
+
 
 
 

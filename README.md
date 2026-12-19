@@ -5,14 +5,14 @@ GlycoAtlas is a read-only clinician-facing SMART on FHIR R4 educational applicat
 
 ## Launch instructions
 
-1. Open [GlycoAtlas — clinician launch](https://khansan12.github.io/Smart-App/launch.html?v=clinician2) in a browser. Alternatively, open the [application home](https://khansan12.github.io/Smart-App/) and select **Sign In**.
+1. Open the [GlycoAtlas sign-in and health check page](https://khansan12.github.io/Smart-App/health.html) and select **Sign In**. The [application home](https://khansan12.github.io/Smart-App/) also redirects to this page when there is no active SMART session.
 2. The app directs the browser to the SMART Health IT R4 sandbox using **Provider Standalone Launch**. No manual server or app registration is required for the teaching sandbox.
 3. Select a fictional practitioner on the sandbox login page. This sandbox uses demonstration login credentials; do not use a real password.
 4. Click Login and review the requested read-only permissions. Approve the launch.
 5. After authorization, the browser returns to `index.html`. The directory retrieves the diabetes cohort; select a patient with **View** to open the clinical dashboard. Return using **Back to Patient Directory**.
-6. If a session expires or a different practitioner is needed, open the clinician launch URL again. Each new launch resets saved directory filters.
+6. Use the clinician account menu in the top-right corner to **Sign Out** and return to the sign-in page. Signing out clears the app’s local SMART session in the current tab and directory filters; it does not claim to revoke the server-side token. Signing in again starts a new authorization flow.
 
-The optional [health check](https://khansan12.github.io/Smart-App/health.html) checks static hosting only; it does not authorize a SMART session.
+The **Health Check** on the landing page confirms static hosting only; SMART authentication and FHIR retrieval are checked after sign-in.
 
 ## Requirement 1: Working app and clear purpose
 
@@ -48,13 +48,14 @@ In `index.html`, `loadPatients()` reads patient and condition search Bundles and
 | Launch type | Provider Standalone Launch. The numeric simulation launch option is 2. A practitioner opens the app outside an EHR. No patient is preselected at authorization; the clinician selects a permitted patient from the directory. |
 | FHIR server base URL (iss) | `launch.html` builds the protected R4 simulation base URL beginning `https://launch.smarthealthit.org/v/r4/sim/` and ending `/fhir`. The encoded configuration is a sandbox launch setting, not a secret. The SMART client discovers the server's authorization configuration, including its authorization and token endpoints. |
 | Client ID | `my_web_app`, the public demo client identifier from the starter app. It identifies the app; it is not a password, client secret or access token. |
-| Scopes | `openid fhirUser` request identity information. The app requests eight explicit user-level read scopes, listed below. These constrain requests to resources authorized for the logged-in user; the server may grant a narrower set. No create, update or delete scope is requested. |
+| Scopes | `openid fhirUser` request identity information. The app requests nine explicit user-level read scopes, listed below. These constrain requests to resources authorized for the logged-in user; the server may grant a narrower set. No create, update or delete scope is requested. |
 | Redirect URI | `index.html` resolves to `https://khansan12.github.io/Smart-App/index.html`. The redirect URI must match the authorization server's allowed configuration; the teaching sandbox accepts this public demo client. |
 | Starting authorization | `FHIR.oauth2.authorize({...})` in `launch.html` sends the browser to the authorization endpoint. |
 | Completing authorization | `FHIR.oauth2.ready()` in `smart.js` handles the return, exchanges the authorization code for an access token when required, and initializes the client. The same tab can reuse the session on the patient dashboard. |
 
 Requested scopes and purpose:
 
+- `user/Practitioner.read` — authenticated clinician’s display name (matched to `fhirUser`).
 - `user/Patient.read` — patient demographics and identity.
 - `user/Condition.read` — diagnosis-based cohort and medical history.
 - `user/Observation.read` — laboratory results and clinical measurements.
@@ -79,7 +80,7 @@ HbA1c shading indicates the diagnostic threshold of 6.5%, not a personalized tre
 ## Requirement 5: Responsible development
 
 - **Synthetic data:** Only the SMART Health IT R4 educational sandbox is supported. The app is not intended for real patient care.
-- **Secret protection:** The public demo client ID and redirect URI are not secrets. OAuth credentials and tokens are not hard-coded, committed, displayed in the UI, logged, or included in submitted materials. The SDK manages session state in browser session storage; requests use the authorized sandbox. Close the browser tab when finished. Do not show browser developer tools or OAuth callback URLs containing token or code parameters in the recording.
+- **Secret protection:** The public demo client ID and redirect URI are not secrets. OAuth credentials and tokens are not hard-coded, committed, displayed in the UI, logged, or included in submitted materials. The SDK manages session state in browser session storage; requests use the authorized sandbox. Use the account menu to sign out when finished; close the browser tab to end the tab session. Do not show browser developer tools or OAuth callback URLs containing token or code parameters in the recording.
 - **Permissions:** Read-only scopes; no writing to FHIR and no forwarding clinical data to external services. Server authorization remains authoritative.
 - **Limitations:** Exact-code cohort rather than complete diabetes registry; the availability and quality of synthetic data vary; the interface does not calculate diagnoses, individualized goals, medication adherence or clinical recommendations. Optional primary care references can be displayed when the source includes a name or the necessary read permission is available. Production use would require a registered client, additional security, privacy, accessibility and clinical safety validation.
 
@@ -98,4 +99,5 @@ GlycoAtlas is clinician-facing and does not include a patient-facing IPS, SMART 
 | `clinical.js` | Clinical data processing, monitoring, care plans and goals |
 | `ui.js` | Shared interface icons |
 | `design.css` | Visual design and responsive layout |
-| `health.html` and `.nojekyll` | Static hosting check and GitHub Pages configuration |
+| `health.html` and `.nojekyll` | Clinician sign-in landing, static hosting check and GitHub Pages configuration |
+

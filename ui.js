@@ -1,5 +1,9 @@
 /* Shared presentation primitives. Icons are decorative companions to readable labels. */
 const GLYCO_ICONS={
+  user:'<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/>',
+  chevron:'<path d="m6 9 6 6 6-6"/>',
+  login:'<path d="M14 17l5-5-5-5M19 12H3M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/>',
+  logout:'<path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>',
   users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.2a4 4 0 0 1 0 7.6"/>',
   filter:'<path d="M4 7h16M7 12h10M10 17h4"/><circle cx="8" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/>',
   activity:'<path d="M2 12h5l3-8 4 16 3-8h5"/>',
@@ -36,3 +40,4 @@ function glycoIcon(name){const s=document.createElementNS('http://www.w3.org/200
 function hydrateIcons(){for(const host of document.querySelectorAll('[data-icon]'))if(!host.querySelector('.ui-icon'))host.prepend(glycoIcon(host.dataset.icon))}
 function iconHeading(tag,label,icon,cls=''){const heading=document.createElement(tag);heading.className='icon-heading '+cls;heading.append(glycoIcon(icon),document.createTextNode(label));return heading}
 hydrateIcons();
+

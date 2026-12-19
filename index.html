@@ -99,9 +99,16 @@ header{justify-content:flex-start;min-height:83px}
 .brand-description{display:block;font-size:13px;font-weight:500;letter-spacing:.05em;line-height:1.25;color:#d2dff0}
 .logo-mark{width:44px;height:44px;flex-basis:44px}
 @media(max-width:530px){header{min-height:75px;padding:13px 4%}.wordmark{font-size:24px}.brand-description{font-size:12px}}
-</style><link rel="stylesheet" href="./design.css?v=20261219-polish"></head><body class="patient-directory">
-<header><div class="logo" aria-label="GlycoAtlas — Glycemic Trends, Clinical History, and Medication Review."><span class="logo-mark" aria-hidden="true"><span class="logo-drop"></span><span class="logo-pulse"></span></span><div class="brand-text"><span class="wordmark">Glyco<span>Atlas</span></span><span class="brand-description">Glycemic Trends, Clinical History, and Medication Review.</span></div></div></header>
-<main id="smartGate" hidden><section class="panel" style="max-width:560px;margin:48px auto;padding:28px"><h1 style="margin:0 0 12px">Clinician Sign-In</h1><p id="smartMessage" role="status">Sign in to access your authorized sandbox patient records.</p><a href="./launch.html?v=clinician2" class="outline" style="display:inline-block;text-decoration:none">Sign In</a></section></main>
+</style><link rel="stylesheet" href="./design.css?v=20261219-account"></head><body class="patient-directory">
+<header class="app-header"><div class="logo" aria-label="GlycoAtlas — Glycemic Trends, Clinical History, and Medication Review."><span class="logo-mark" aria-hidden="true"><span class="logo-drop"></span><span class="logo-pulse"></span></span><div class="brand-text"><span class="wordmark">Glyco<span>Atlas</span></span><span class="brand-description">Glycemic Trends, Clinical History, and Medication Review.</span></div></div>
+<details id="clinicianAccount" class="clinician-account" hidden>
+  <summary class="account-trigger" aria-label="Clinician account">
+    <span class="account-avatar" data-icon="user"></span><span class="account-identity"><strong id="clinicianName">Clinician</strong><span id="clinicianRole" hidden>Clinician</span></span><span class="account-chevron" data-icon="chevron"></span>
+  </summary>
+  <div class="account-menu"><button type="button" id="signOutButton" data-icon="logout">Sign Out</button></div>
+</details>
+</header>
+<main id="smartGate" hidden><section class="panel" style="max-width:560px;margin:48px auto;padding:28px"><h1 style="margin:0 0 12px">Clinician Sign-In</h1><p id="smartMessage" role="status">Sign in to access your authorized sandbox patient records.</p><a href="./health.html?v=20261219-account" class="outline" style="display:inline-block;text-decoration:none">Sign In</a></section></main>
 <main id="directory" hidden><div class="heading"><h1 class="icon-heading" data-icon="users">Diabetes Patient Directory</h1></div>
 <div class="layout">
 <aside class="panel filters" aria-label="Demographic Filters"><div class="filter-header"><h2 data-icon="filter">Demographics</h2><button id="reset" type="button">Clear All</button></div>
@@ -117,7 +124,7 @@ header{justify-content:flex-start;min-height:83px}
 <section class="panel" aria-label="Patient Results">
 <div class="results-head"><h2 data-icon="users">Patients</h2><label class="sort-control">Sort by <select id="sort" aria-label="Sort patient results"><option value="name">Name (A–Z)</option><option value="id">Patient ID</option><option value="gender">Gender</option><option value="dob">Date of Birth</option></select></label></div>
 <div id="status" class="status" role="status" aria-live="polite">Retrieving the diabetes cohort…</div>
-<div id="retryWrap" hidden class="status error"><button id="retry" class="outline">Retry Loading Cohort</button> <a href="./launch.html?v=clinician2" class="outline" style="display:inline-block;text-decoration:none">Sign In Again</a></div>
+<div id="retryWrap" hidden class="status error"><button id="retry" class="outline">Retry Loading Cohort</button> <a href="./health.html?v=20261219-account" class="outline" style="display:inline-block;text-decoration:none">Sign In Again</a></div>
 <div class="tablewrap"><table id="patientTable"><thead><tr><th>Patient</th><th>Gender / Age</th><th>Birth Date</th><th>MRN</th><th>Record</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Loading diabetes cohort…</td></tr></tbody></table></div>
 <div class="footer"><span id="range" aria-live="polite">Waiting for results</span><div class="pager"><button id="prev" class="outline" disabled>Previous</button><span id="page">1 / 1</span><button id="next" class="outline" disabled>Next</button></div></div>
 </section></div>
@@ -126,8 +133,8 @@ header{justify-content:flex-start;min-height:83px}
 <p class="disclaimer">SMART on FHIR R4 synthetic sandbox · Read-only educational prototype. Cohort: recorded SNOMED CT 44054006, regardless of diagnosis status. Based on available sandbox records, not a complete clinical registry.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
-<script src="./smart.js?v=1"></script>
-<script src="./ui.js?v=20261218-graphs"></script>
+<script src="./smart.js?v=20261219-account"></script>
+<script src="./ui.js?v=20261219-account"></script>
 <script>
 // GlycoAtlas: fixed type 2 diabetes cohort, with demographic filtering.
 const DIABETES_CODE = "44054006";
@@ -183,7 +190,7 @@ async function loadPatients(){
     state.patients=[...patients.values()].filter(p=>matches.has(p.id));
   }catch(e){
     if(e.name!=='AbortError'&&patientController===ctrl){state.error='The diabetes cohort could not be retrieved: '+e.message+'. Please retry.';ctrl.abort()}
-  }finally{if(patientController===ctrl){state.loading=false;render();if(new URLSearchParams(location.search).has('return')){restoreDirectory();history.replaceState(null,'',location.pathname+'?v=20261219-polish')}}}
+  }finally{if(patientController===ctrl){state.loading=false;render();if(new URLSearchParams(location.search).has('return')){restoreDirectory();history.replaceState(null,'',location.pathname+'?v=20261219-account')}}}
 }
 function filtered(){if(state.loading||state.error)return [];const q=$('name').value.trim().toLowerCase(),g=$('gender').value,ag=$('age').value,life=$('life').value,min=$('minAge').value===''?0:Number($('minAge').value),max=$('maxAge').value===''?130:Number($('maxAge').value);const result=state.patients.filter(p=>{const hay=[fullName(p),p.id,p.mrn,...p.name.flatMap(n=>[n.text,n.family,...(n.given||[])])].filter(Boolean).join(' ').toLowerCase(),a=ageOf(p);return (!q||hay.includes(q))&&(!g||(p.gender||'unknown')===g)&&(!ag||(ag==='custom'?a!==null&&a>=min&&a<=max:ageGroup(a)===ag))&&(!life||(life==='deceased'?isDeceased(p):!isDeceased(p)))&&state.matches.has(p.id)});const sort=$('sort').value;return result.sort((a,b)=>String(sort==='id'?a.id:sort==='gender'?a.gender||'zz':sort==='dob'?a.birthDate||'zz':fullName(a)).localeCompare(String(sort==='id'?b.id:sort==='gender'?b.gender||'zz':sort==='dob'?b.birthDate||'zz':fullName(b))))}
 function cell(row,value,cls){const td=document.createElement('td');td.textContent=value;if(cls)td.className=cls;row.append(td);return td}
@@ -220,24 +227,25 @@ function saveDirectory(){
 function restoreDirectory(){
   try{const saved=JSON.parse(sessionStorage.getItem(FILTER_KEY)||'null');if(!saved)return;for(const id of filterIds)if(typeof saved.filters?.[id]==='string')$(id).value=saved.filters[id];$('custom').hidden=$('age').value!=='custom';state.page=Math.max(1,Number(saved.page)||1);render();document.querySelector('.tablewrap').scrollTop=Math.max(0,Number(saved.scroll)||0)}catch(e){}
 }
-function openPatient(p){saveDirectory();history.replaceState(null,'',location.pathname+'?return=1&v=20261219-polish');location.href='./patient.html?id='+encodeURIComponent(p.id)+'&v=20261219-polish'}
+function openPatient(p){saveDirectory();history.replaceState(null,'',location.pathname+'?return=1&v=20261219-account');location.href='./patient.html?id='+encodeURIComponent(p.id)+'&v=20261219-account'}
 $('demo').onsubmit=e=>{e.preventDefault();state.page=1;closeDetail();render()};
 for(const id of ['name','gender','age','life','minAge','maxAge','sort'])$(id).addEventListener('input',()=>{$('custom').hidden=$('age').value!=='custom';state.page=1;closeDetail();render()});
 $('reset').onclick=()=>{$('demo').reset();$('custom').hidden=true;$('sort').value='name';state.page=1;closeDetail();render()};
 $('prev').onclick=()=>{state.page--;closeDetail();render();document.querySelector('.tablewrap').scrollTop=0};$('next').onclick=()=>{state.page++;closeDetail();render();document.querySelector('.tablewrap').scrollTop=0};$('retry').onclick=loadPatients;
 async function startDirectory(){
   try {
-    ({base:BASE}=await requireSmart());
+    const session=await requireSmart();BASE=session.base;
+    setupClinicianAccount(session.client);
     $('smartGate').hidden=true;
     $('directory').hidden=false;
     await loadPatients();
   } catch(error) {
     $('directory').hidden=true;
-    $('smartGate').hidden=false;
-    $('smartMessage').textContent='Sign in as a clinician to access the authorized FHIR records.';
+    goToLanding('sign-in-required');
   }
 }
 startDirectory();
 </script></body></html>
+
 
 

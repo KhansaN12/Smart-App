@@ -3,19 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clinician Sign-in | GlycoAtlas</title>
+  <title>Clinician Sign-In | GlycoAtlas</title>
+  <link rel="stylesheet" href="./design.css?v=20261219-account">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <script src="./smart.js?v=20261219-account"></script>
 </head>
-<body>
-  <main>
-    <h1>Starting clinician sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Choose a fictional practitioner, then approve the requested read-only FHIR scopes.</p>
-    <p id="error"></p>
-  </main>
+<body class="landing launch-page">
+  <main class="landing-main"><section class="landing-card panel">
+    <h1>Starting Clinician Sign-In…</h1>
+    <p>Choose a fictional practitioner in the SMART sandbox and approve the requested read-only FHIR permissions.</p>
+    <p id="error" role="alert"></p><a class="landing-secondary" href="./health.html?v=20261219-account">Back to Sign In</a>
+  </section></main>
   <script>
     // Provider Standalone Launch (2) against the SMART Health IT R4 sandbox.
     // Reset the directory filters for each new authorization session.
-    try { sessionStorage.removeItem('glycoatlas.directory.filters.v1'); } catch (e) {}
+    clearGlycoSession();
     var launchOptions = [
       2, "", "", "AUTO",
       0, 0, 0,
@@ -36,6 +38,7 @@
       scope: [
         "openid",
         "fhirUser",
+        "user/Practitioner.read",
         "user/Patient.read",
         "user/Condition.read",
         "user/Observation.read",
@@ -50,9 +53,10 @@
       redirectUri: "index.html",
       iss: sandboxIss
     }).catch(function (error) {
-      document.querySelector("h1").textContent = "Could not start sign-in";
+      document.querySelector("h1").textContent = "Could Not Start Sign-In";
       document.getElementById("error").textContent = error.message || String(error);
     });
   </script>
 </body>
 </html>
+
