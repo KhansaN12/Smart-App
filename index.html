@@ -99,9 +99,9 @@ header{justify-content:flex-start;min-height:83px}
 .brand-description{display:block;font-size:13px;font-weight:500;letter-spacing:.05em;line-height:1.25;color:#d2dff0}
 .logo-mark{width:44px;height:44px;flex-basis:44px}
 @media(max-width:530px){header{min-height:75px;padding:13px 4%}.wordmark{font-size:24px}.brand-description{font-size:12px}}
-</style><link rel="stylesheet" href="./design.css?v=20261218-graphs"></head><body class="patient-directory">
+</style><link rel="stylesheet" href="./design.css?v=20261219-polish"></head><body class="patient-directory">
 <header><div class="logo" aria-label="GlycoAtlas — Glycemic Trends, Clinical History, and Medication Review."><span class="logo-mark" aria-hidden="true"><span class="logo-drop"></span><span class="logo-pulse"></span></span><div class="brand-text"><span class="wordmark">Glyco<span>Atlas</span></span><span class="brand-description">Glycemic Trends, Clinical History, and Medication Review.</span></div></div></header>
-<main id="smartGate" hidden><section class="panel" style="max-width:560px;margin:48px auto;padding:28px"><h1 style="margin:0 0 12px">Clinician Sign-in</h1><p id="smartMessage" role="status">Sign in to access your authorized sandbox patient records.</p><a href="./launch.html?v=clinician2" class="outline" style="display:inline-block;text-decoration:none">Sign In</a></section></main>
+<main id="smartGate" hidden><section class="panel" style="max-width:560px;margin:48px auto;padding:28px"><h1 style="margin:0 0 12px">Clinician Sign-In</h1><p id="smartMessage" role="status">Sign in to access your authorized sandbox patient records.</p><a href="./launch.html?v=clinician2" class="outline" style="display:inline-block;text-decoration:none">Sign In</a></section></main>
 <main id="directory" hidden><div class="heading"><h1 class="icon-heading" data-icon="users">Diabetes Patient Directory</h1></div>
 <div class="layout">
 <aside class="panel filters" aria-label="Demographic Filters"><div class="filter-header"><h2 data-icon="filter">Demographics</h2><button id="reset" type="button">Clear All</button></div>
@@ -139,7 +139,7 @@ let patientController;
 function button(text,cls,onClick){const el=document.createElement('button');el.type='button';el.textContent=text;el.className=cls;el.addEventListener('click',onClick);return el}
 function readMRN(p){return (p.identifier||[]).find(x=>(x.type?.coding||[]).some(c=>c.code==='MR'))?.value||'';}
 function stripPatient(p){return {id:p.id,name:p.name||[],gender:p.gender,birthDate:p.birthDate,deceasedBoolean:p.deceasedBoolean,deceasedDateTime:p.deceasedDateTime,mrn:readMRN(p)};}
-function fullName(p){const n=(p.name||[]).find(n=>n.use==='official')||p.name?.[0];return n?.text||[...(n?.given||[]),n?.family].filter(Boolean).join(' ')||'Name not recorded'}
+function fullName(p){const n=(p.name||[]).find(n=>n.use==='official')||p.name?.[0];return n?.text||[...(n?.given||[]),n?.family].filter(Boolean).join(' ')||'Name Not Recorded'}
 function isDeceased(p){return p.deceasedBoolean===true||!!p.deceasedDateTime}
 function ageOf(p){if(!/^\d{4}-\d{2}-\d{2}$/.test(p.birthDate||'')||isDeceased(p)&&!p.deceasedDateTime)return null;const [y,m,d]=p.birthDate.split('-').map(Number),end=p.deceasedDateTime?new Date(p.deceasedDateTime.slice(0,10)+'T00:00:00Z'):new Date();if(Number.isNaN(end.getTime()))return null;let age=end.getUTCFullYear()-y;if(end.getUTCMonth()+1<m||end.getUTCMonth()+1===m&&end.getUTCDate()<d)age--;return age>=0?age:null}
 function ageGroup(a){return a===null?'unknown':a<1?'infant':a<18?'child':a<65?'adult':'older'}
@@ -154,20 +154,36 @@ async function loadPatients(){
   const patients=new Map(),matches=new Map();
   const params=new URLSearchParams({_count:'100',_elements:'subject,code',code:'http://snomed.info/sct|'+DIABETES_CODE});
   try{
-    await Promise.all([
-      readPages('/Patient?_count=100&_elements=id,name,identifier,gender,birthDate,deceasedBoolean,deceasedDateTime',ctrl.signal,resources=>{
-        for(const p of resources)if(p.resourceType==='Patient'&&p.id)patients.set(p.id,stripPatient(p))
-      }),
-      readPages('/Condition?'+params,ctrl.signal,items=>{
-        for(const c of items){const id=patientId(c);if(c.resourceType!=='Condition'||!id)continue;if(!matches.has(id))matches.set(id,new Set());matches.get(id).add(conditionLabel(c))}
-      })
-    ]);
+    // Retrieve the diagnosis cohort first, then only its patient demographics.
+    await readPages('/Condition?'+params,ctrl.signal,items=>{
+      for(const c of items){const id=patientId(c);if(c.resourceType!=='Condition'||!id)continue;if(!matches.has(id))matches.set(id,new Set());matches.get(id).add(conditionLabel(c))}
+    });
+    const ids=[...matches.keys()],elements='id,name,identifier,gender,birthDate,deceasedBoolean,deceasedDateTime';
+    // Small parallel searches keep the request URLs short; validate coverage and
+    // fall back to the paginated directory when the server cannot filter by ID.
+    const groups=[];for(let j=0;j<ids.length;j+=30)groups.push(ids.slice(j,j+30));
+    try{
+      for(let j=0;j<groups.length;j+=3){
+        await Promise.all(groups.slice(j,j+3).map(async group=>{
+          const requested=new Set(group);
+          await readPages('/Patient?'+new URLSearchParams({_id:group.join(','),_count:'100',_elements:elements}),ctrl.signal,resources=>{
+            for(const p of resources){if(p.resourceType!=='Patient'||!p.id)continue;if(!requested.has(p.id))throw Error('Patient ID filter not supported');patients.set(p.id,stripPatient(p))}
+          });
+        }));
+      }
+      if(ids.some(id=>!patients.has(id)))throw Error('Incomplete patient ID search');
+    }catch(error){
+      if(ctrl.signal.aborted)throw error;
+      await readPages('/Patient?'+new URLSearchParams({_count:'100',_elements:elements}),ctrl.signal,resources=>{
+        for(const p of resources)if(p.resourceType==='Patient'&&matches.has(p.id))patients.set(p.id,stripPatient(p))
+      });
+    }
     if(patientController!==ctrl)return;
     state.matches=matches;
     state.patients=[...patients.values()].filter(p=>matches.has(p.id));
   }catch(e){
     if(e.name!=='AbortError'&&patientController===ctrl){state.error='The diabetes cohort could not be retrieved: '+e.message+'. Please retry.';ctrl.abort()}
-  }finally{if(patientController===ctrl){state.loading=false;render();if(new URLSearchParams(location.search).has('return')){restoreDirectory();history.replaceState(null,'',location.pathname+'?v=20261219-vector-compatible')}}}
+  }finally{if(patientController===ctrl){state.loading=false;render();if(new URLSearchParams(location.search).has('return')){restoreDirectory();history.replaceState(null,'',location.pathname+'?v=20261219-polish')}}}
 }
 function filtered(){if(state.loading||state.error)return [];const q=$('name').value.trim().toLowerCase(),g=$('gender').value,ag=$('age').value,life=$('life').value,min=$('minAge').value===''?0:Number($('minAge').value),max=$('maxAge').value===''?130:Number($('maxAge').value);const result=state.patients.filter(p=>{const hay=[fullName(p),p.id,p.mrn,...p.name.flatMap(n=>[n.text,n.family,...(n.given||[])])].filter(Boolean).join(' ').toLowerCase(),a=ageOf(p);return (!q||hay.includes(q))&&(!g||(p.gender||'unknown')===g)&&(!ag||(ag==='custom'?a!==null&&a>=min&&a<=max:ageGroup(a)===ag))&&(!life||(life==='deceased'?isDeceased(p):!isDeceased(p)))&&state.matches.has(p.id)});const sort=$('sort').value;return result.sort((a,b)=>String(sort==='id'?a.id:sort==='gender'?a.gender||'zz':sort==='dob'?a.birthDate||'zz':fullName(a)).localeCompare(String(sort==='id'?b.id:sort==='gender'?b.gender||'zz':sort==='dob'?b.birthDate||'zz':fullName(b))))}
 function cell(row,value,cls){const td=document.createElement('td');td.textContent=value;if(cls)td.className=cls;row.append(td);return td}
@@ -190,9 +206,9 @@ for(const p of results.slice(start,start+PAGE_SIZE)){
   const title=document.createElement('span');title.className='ptname';title.textContent=fullName(p);title.title=fullName(p);identity.append(title);
   if(isDeceased(p)){const flag=document.createElement('span');flag.className='badge';flag.textContent='Deceased';identity.append(flag)}
   const meta=document.createElement('span');meta.className='small';meta.title=p.id;meta.textContent='ID: '+p.id;identity.append(meta);wrap.append(identity);name.append(wrap);
-  const demographic=cell(row,p.gender||'Unknown','gender');const age=document.createElement('span');age.className='age-label';const a=ageOf(p);age.textContent=a===null?'Age not recorded':a===0?'Under 1 year':a+' years';demographic.append(age);
-  cell(row,p.birthDate||'Not recorded');
-  const mrnCell=cell(row,'');const mrn=document.createElement('div');mrn.className=p.mrn?'patient-mrn':'unknown';mrn.textContent=p.mrn||'Not recorded';mrn.title=p.mrn||'';mrnCell.append(mrn);
+  const demographic=cell(row,p.gender?p.gender.charAt(0).toUpperCase()+p.gender.slice(1):'Unknown','gender');const age=document.createElement('span');age.className='age-label';const a=ageOf(p);age.textContent=a===null?'Age Not Recorded':a===0?'Under 1 Year':a+' years';demographic.append(age);
+  cell(row,p.birthDate||'Not Recorded');
+  const mrnCell=cell(row,'');const mrn=document.createElement('div');mrn.className=p.mrn?'patient-mrn':'unknown';mrn.textContent=p.mrn||'Not Recorded';mrn.title=p.mrn||'';mrnCell.append(mrn);
   const action=cell(row,'');const open=button('View','record-action',()=>openPatient(p));open.setAttribute('aria-label','View patient '+fullName(p));action.append(open);rows.append(row)
 }}
 function closeDetail(){}
@@ -204,7 +220,7 @@ function saveDirectory(){
 function restoreDirectory(){
   try{const saved=JSON.parse(sessionStorage.getItem(FILTER_KEY)||'null');if(!saved)return;for(const id of filterIds)if(typeof saved.filters?.[id]==='string')$(id).value=saved.filters[id];$('custom').hidden=$('age').value!=='custom';state.page=Math.max(1,Number(saved.page)||1);render();document.querySelector('.tablewrap').scrollTop=Math.max(0,Number(saved.scroll)||0)}catch(e){}
 }
-function openPatient(p){saveDirectory();history.replaceState(null,'',location.pathname+'?return=1&v=20261219-vector-compatible');location.href='./patient.html?id='+encodeURIComponent(p.id)+'&v=20261219-vector-compatible'}
+function openPatient(p){saveDirectory();history.replaceState(null,'',location.pathname+'?return=1&v=20261219-polish');location.href='./patient.html?id='+encodeURIComponent(p.id)+'&v=20261219-polish'}
 $('demo').onsubmit=e=>{e.preventDefault();state.page=1;closeDetail();render()};
 for(const id of ['name','gender','age','life','minAge','maxAge','sort'])$(id).addEventListener('input',()=>{$('custom').hidden=$('age').value!=='custom';state.page=1;closeDetail();render()});
 $('reset').onclick=()=>{$('demo').reset();$('custom').hidden=true;$('sort').value='name';state.page=1;closeDetail();render()};
@@ -223,4 +239,5 @@ async function startDirectory(){
 }
 startDirectory();
 </script></body></html>
+
 

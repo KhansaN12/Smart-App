@@ -40,7 +40,7 @@ tbody tr:nth-child(even){background:#f8fafb}
 .metric h3{display:flex;gap:10px;align-items:center;font-weight:650;font-size:.9rem;color:#36566b;line-height:1.3;margin-bottom:16px}
 .metric h3 .ui-icon{height:32px;width:32px;padding:7px;border-radius:8px;background:#e1f1ed;color:#09675f}
 .metric .measure{font-size:clamp(1.6rem,2.4vw,2.15rem);letter-spacing:-.045em;line-height:1.15;font-weight:760;color:#173348}
-.metric .unit{font-size:.9rem;letter-spacing:0;font-weight:600;color:#50697a}.metric .unavailable{font-size:1rem;letter-spacing:0;color:#536b7c}
+.metric .unit{font-size:.9rem;letter-spacing:0;font-weight:inherit;color:inherit}.metric .unavailable{font-size:1rem;letter-spacing:0;color:#536b7c}
 .trend-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:32px}
 .trend-grid>.chartpanel:first-child{grid-column:1/-1}
 .trend-grid .chartpanel{padding:22px 24px;margin:0;min-width:0}
@@ -63,7 +63,7 @@ tbody tr:nth-child(even){background:#f8fafb}
 .compact-table td .muted{font-size:.8125rem;color:#526b7d;margin-top:5px}
 .compact-table tbody tr:nth-child(even){background:#f8fafb}
 .compact-table th:first-child{border-radius:6px 0 0 6px}.compact-table th:last-child{border-radius:0 6px 6px 0}
-.compact-table td strong{font-weight:720;color:#203d52}
+.compact-table td strong{font-weight:650;color:#203d52;font-variant-numeric:tabular-nums}
 .status-unknown{font-size:.875rem;color:#586c7b;display:inline-flex;align-items:center;gap:5px}.status-unknown .ui-icon{width:16px;height:16px}
 .table-heading{padding:20px 24px;gap:16px}.table-heading h2{font-size:1.17rem;display:flex;align-items:center;gap:9px}
 .tools{gap:10px}.tools input{min-width:200px}
@@ -141,3 +141,8 @@ tbody tr:nth-child(even){background:#f8fafb}
   .trend-grid .chartbox,.trend-grid>.chartpanel:first-child .chartbox{height:305px;margin-top:0}
   .trend-grid .chart-reference,.trend-grid .mini-caption{font-size:.83rem}
 }
+
+/* Readable, aligned measurement typography. Clinical unit casing is preserved. */
+.metric .measure{font-variant-numeric:tabular-nums}
+.compact-table td:nth-child(n+2){font-variant-numeric:tabular-nums}
+

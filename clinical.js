@@ -23,7 +23,7 @@ const CLINICAL_SERIES={
 function prettyUnit(s){return ({'mm[Hg]':'mmHg','kg/m2':'kg/m²','mL/min/{1.73_m2}':'mL/min/1.73 m²'})[s]||s}
 function availableText(kind){return state.loading[kind]?'Loading…':state.errors[kind]?'Unavailable':'Not Recorded'}
 function latestNumeric(codes,unit=null){return state.labs.find(r=>codes.includes(r.code)&&validPoint(r)&&(!unit||prettyUnit(r.unit)===unit))}
-function latestText(codes){return state.labs.find(r=>codes.includes(r.code)&&FINAL_STATUSES.has(r.status)&&dateValue(r.date)!==null&&r.raw&&r.raw!=='Not recorded')}
+function latestText(codes){return state.labs.find(r=>codes.includes(r.code)&&FINAL_STATUSES.has(r.status)&&dateValue(r.date)!==null&&r.raw&&!/^not recorded$/i.test(r.raw))}
 function rawTitle(r){return r?'Recorded value: '+r.raw+' · Observation/'+r.id:''}
 function matchingPrior(rec){return state.labs.find(r=>rec&&r.code===rec.code&&r.unitKey===rec.unitKey&&validPoint(r)&&dateValue(r.date)<dateValue(rec.date))}
 function summaryTable(id,defs){
@@ -40,10 +40,8 @@ function summaryTable(id,defs){
     for(const [column,x] of [r,prior].entries()){
       const cell=el('td');
       if(x){
-        const number=[x.comparator,formatNumber(x.quantityValue)].filter(Boolean).join(' ');
-        const unit=prettyUnit(x.unit);
-        cell.append(el('span',number,'lab-value '+(column===0?'latest':'previous')));
-        if(unit)cell.append(document.createTextNode(' '),el('span',unit,'lab-unit'));
+        // Keep the number, comparator, and unit together at one font weight.
+        cell.append(el('span',resultText(x),'lab-value '+(column===0?'latest':'previous')));
         cell.title=rawTitle(x)+' · Recorded '+dateDisplay(x.date);
         cell.setAttribute('aria-label',resultText(x)+'; recorded '+dateDisplay(x.date));
       }else cell.append(missingValue(availableText('lab')));
@@ -197,7 +195,7 @@ function renderConditionOverview(){
   badge.hidden=!diagnosis;if(diagnosis)badge.textContent=conditionDate(diagnosis)?'Diabetes Recorded Since '+dateDisplay(conditionDate(diagnosis)).slice(0,4):'Diabetes Recorded';
   const choices=[['','All Conditions','list'],['diabetes','Diabetes Diagnosis','drop'],['complication','Diabetes Complications','cross'],['comorbidity','Relevant Comorbidities','heart'],['other','Other Conditions','folder']];
   for(const [key,label,icon] of choices){const button=el('button',undefined,'category-filter');button.type='button';button.setAttribute('aria-pressed',String($('condGroup').value===key));button.setAttribute('aria-controls','condRows');const top=el('span',undefined,'category-top');top.append(glycoIcon(icon),document.createTextNode(label));const n=state.conditions.filter(r=>!key||conditionGroup(r)===key).length;button.append(top,el('strong',String(n)));
-    button.onclick=()=>{$('condGroup').value=key;for(const b of groups.children)b.setAttribute('aria-pressed',String(b===button));state.pages.cond=1;renderTables()};
+    button.onclick=()=>{$('condGroup').value=key;for(const b of groups.children)b.setAttribute('aria-pressed',String(b===button));state.pages.cond=1;renderTables('cond')};
     groups.append(button);
   }
 }
@@ -263,6 +261,7 @@ function renderPreventive(){
   }
   monitoringTable($('preventiveSummary'),['Preventive Care','Status','Last Recorded'],rows);
 }
+
 
 
 
