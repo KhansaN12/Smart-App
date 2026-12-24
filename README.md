@@ -27,15 +27,22 @@ GlycoAtlas is a clinician-facing, read-only SMART on FHIR R4 application for dia
 
 ## Requirement 1: Working app and clear purpose
 
-**Intended user and problem.** A clinician preparing for a diabetes follow-up visit needs to determine how a patient’s results have changed and which conditions and medication orders are relevant. A single laboratory value provides little context for that review.
+**Intended user.** Clinicians preparing for diabetes follow-up visits.
 
-**What the clinician can do.** The directory identifies patients with a recorded diabetes diagnosis code (SNOMED CT `44054006`), regardless of clinical status. Clinicians can search by name or identifier, filter by age group, gender, or vital status, and select **View** to review one patient across three tabs.
+**Problem.** A single HbA1c result cannot show a trend. Clinicians need to compare results over time alongside documented complications, care goals, and medication orders.
 
-- **Clinical Monitoring** plots HbA1c, blood pressure, and LDL cholesterol over time and compares the latest and previous kidney and lipid results.
-- **Clinical History** groups recorded conditions so clinicians can distinguish diabetes complications from other diagnoses.
-- **Diabetes Management** displays available care plans, goals, and medication orders and identifies orders linked to a recorded diabetes diagnosis.
+**What clinicians can do**
 
-**Changes from the starter app.** The [starter app](https://github.com/samoanGuy7/Smart-App) let a patient view and share their own summary. I switched to clinician sign-in, added a searchable directory across patients, and built the dashboard with trend charts and side-by-side laboratory comparisons. Clinicians can return to their filtered results without repeating the search.
+- **Diabetes Patient Directory** — Search by name, patient ID, or medical record number (MRN). Filter by age, gender, or vital status.
+- **Clinical Monitoring** — Track HbA1c, blood pressure, and LDL cholesterol over time. Compare the latest and previous kidney function and lipid results side by side.
+- **Clinical History** — Filter conditions by category and clinical status to distinguish diabetes complications from comorbidities and other diagnoses.
+- **Diabetes Management** — Review self-management plans, activities, and linked goals. Filter **Medication Orders** by status or select **Linked to Diabetes**.
+
+**What I added beyond the starter app**
+
+The [starter app](https://github.com/samoanGuy7/Smart-App) lets patients view and share their own International Patient Summary. I switched to a provider standalone launch with read-only `user/` scopes and built a directory from accessible `Condition` records coded with SNOMED CT `44054006`, regardless of clinical status.
+
+I built the three-tab dashboard to chart `Observation` results by date and flag orders linked to diabetes through `MedicationRequest.reasonCode` or `MedicationRequest.reasonReference`. **Back to Patient Directory** restores the search, filters, and page so clinicians can review another patient without repeating the search.
 
 ## Requirement 2: FHIR data retrieval and use
 
