@@ -14,12 +14,16 @@ GlycoAtlas is a clinician-facing, read-only SMART on FHIR R4 application for dia
 | Launch mode | Provider standalone (sandbox launch type `2`) |
 | Settings to enter | None. `launch.html` supplies the sandbox configuration. No separate launcher setup or registration is needed. |
 
-1. On **Clinician Sign-In**, select **Sign In**. The **Hosting Operational** message confirms that the site is available. The app checks access to FHIR data after sign-in.
+1. Open `https://khansan12.github.io/Smart-App/health.html` in your browser. On the **Clinician Sign-In** page, confirm that **Health Check** shows **Hosting Operational**, then select **Sign In**. The app checks access to FHIR data after sign-in.
 2. On **Practitioner Login**, choose any demo practitioner, leave the prefilled password unchanged, and select **Login**. Never enter a real password.
 3. On **Authorize App Launch**, review the requested read-only permissions and select **Approve**.
 4. **Confirm a successful launch.** The browser returns to `index.html`. The **Diabetes Patient Directory** should display **Demographics** filters and a populated **Patients** table.
-5. **Try a patient search.** Type `Klocko` in **Name, Patient ID, or MRN**. The table filters as you type. Select **View** beside **Albertina Klocko**. Under **Clinical Monitoring**, locate **Latest HbA1c** and its chart in **Historical Trends**. If the sample record is unavailable, select **Clear All** and open another patient.
-6. Select **Back to Patient Directory** to return to the filtered results. When finished, open the clinician menu in the upper-right corner and select **Sign Out** to return to the sign-in page.
+5. **Find a patient.** Type `Klocko` in **Name, Patient ID, or MRN**. The table filters as you type. Select **View** beside **Albertina Klocko**. If the record is unavailable, select **Clear All** and open another patient.
+6. **Review the patient dashboard.**
+   - **Clinical Monitoring** — Compare **Latest HbA1c** with earlier results in the **Historical Trends** chart.
+   - **Clinical History** — Review the recorded diabetes diagnosis, complications, and other conditions.
+   - **Diabetes Management** — Review available care plans and goals, then check **Medication Orders** for prescriptions linked to diabetes.
+7. Select **Back to Patient Directory** to return to the filtered results. When finished, open the clinician menu in the upper-right corner and select **Sign Out** to return to the sign-in page.
 
 ## Requirement 1: Working app and clear purpose
 
