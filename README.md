@@ -15,7 +15,7 @@ GlycoAtlas is a clinician-facing, read-only SMART on FHIR R4 application for dia
 | Settings to enter | None. `launch.html` supplies the sandbox configuration. No separate launcher setup or registration is needed. |
 
 1. Open `https://khansan12.github.io/Smart-App/health.html` in your browser. On the **Clinician Sign-In** page, confirm that **Health Check** shows **Hosting Operational**, then select **Sign In**. The app checks access to FHIR data after sign-in.
-2. On **Practitioner Login**, choose any demo practitioner, leave the prefilled password unchanged, and select **Login**. Never enter a real password.
+2. On **Practitioner Login**, choose any demo practitioner, leave the prefilled password unchanged, and select **Login**. 
 3. On **Authorize App Launch**, review the requested read-only permissions and select **Approve**.
 4. **Confirm a successful launch.** The browser returns to `index.html`. The **Diabetes Patient Directory** should display **Demographics** filters and a populated **Patients** table.
 5. **Find a patient.** Type `Klocko` in **Name, Patient ID, or MRN**. The table filters as you type. Select **View** beside **Albertina Klocko**. If the record is unavailable, select **Clear All** and open another patient.
