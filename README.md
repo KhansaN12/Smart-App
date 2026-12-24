@@ -29,12 +29,12 @@ GlycoAtlas is a clinician-facing, read-only SMART on FHIR R4 application for dia
 
 **Intended user.** GlycoAtlas helps clinicians prepare for diabetes follow-up visits by providing a longitudinal view of glycemic control (HbA1c) and cardiovascular risk factors (blood pressure and LDL cholesterol).
 
-**Problem.** A single HbA1c result cannot show whether glycemic control is improving, stable, or worsening. Clinicians review trends alongside documented complications and medication orders to decide which diabetes care goals to revisit with the patient. Missing records also prompt questions, such as when the patient last had an eye exam.
+**Problem.** A single HbA1c result cannot show whether glycemic control is improving, stable, or worsening. Clinicians review trends alongside documented complications and medication orders to decide which diabetes care goals to revisit with the patient.
 
 **What clinicians can do**
 
 - **Diabetes Patient Directory** — Search by name, patient ID, or medical record number (MRN). Filter by age, gender, or vital status.
-- **Clinical Monitoring** — Review HbA1c, blood glucose, blood pressure, and LDL cholesterol trends. Compare the latest and previous kidney function and lipid results side by side.
+- **Clinical Monitoring** — Under **Historical Trends**, use the dropdown to switch the first chart from HbA1c to another available measurement, such as blood glucose, BMI, or creatinine. Blood pressure and LDL cholesterol remain visible in separate charts. Compare the latest and previous kidney function and lipid results side by side.
   - **Health & Preventive Monitoring** — Review weight, height, BMI, and smoking status. Check for documented diabetic eye and foot exams and influenza and pneumococcal vaccinations.
 - **Clinical History** — Filter conditions by category and clinical status to distinguish diabetes complications from comorbidities and other diagnoses.
 - **Diabetes Management** — Review self-management plans, activities, and linked goals. Filter **Medication Orders** by status or select **Linked to Diabetes**.
