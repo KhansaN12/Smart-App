@@ -1,26 +1,37 @@
 # GlycoAtlas
-**Glycemic Trends, Clinical History, and Medication Review**
 
-GlycoAtlas is a read-only clinician-facing SMART on FHIR R4 educational application for reviewing the recorded health information of patients with diabetes in the SMART Health IT synthetic teaching sandbox. It is a Break the Code Fall 2026 credential project, not a clinical production system.
+GlycoAtlas is a read-only SMART on FHIR R4 app that helps clinicians prepare for diabetes follow-up visits. It brings a patient’s laboratory trends, clinical history, and medication orders together in one dashboard. This educational project uses synthetic records from the SMART Health IT sandbox.
+
+- **App:** [Open GlycoAtlas](https://khansan12.github.io/Smart-App/health.html)
+- **Repository:** [KhansaN12/Smart-App](https://github.com/KhansaN12/Smart-App)
 
 ## Launch instructions
 
-1. Open the [GlycoAtlas sign-in and health check page](https://khansan12.github.io/Smart-App/health.html) and select **Sign In**. The [application home](https://khansan12.github.io/Smart-App/) also redirects to this page when there is no active SMART session.
-2. The app directs the browser to the SMART Health IT R4 sandbox using **Provider Standalone Launch**. No manual server or app registration is required for the teaching sandbox.
-3. Select a fictional practitioner on the sandbox login page. This sandbox uses demonstration login credentials; do not use a real password.
-4. Click Login and review the requested read-only permissions. Approve the launch.
-5. After authorization, the browser returns to `index.html`. The directory retrieves the diabetes cohort; select a patient with **View** to open the clinical dashboard. Return using **Back to Patient Directory**.
-6. Use the clinician account menu in the top-right corner to **Sign Out** and return to the sign-in page. Signing out clears the app’s local SMART session in the current tab and directory filters; it does not claim to revoke the server-side token. Signing in again starts a new authorization flow.
+| Item | Details |
+| --- | --- |
+| First URL to open | [https://khansan12.github.io/Smart-App/health.html](https://khansan12.github.io/Smart-App/health.html) |
+| Sandbox | SMART Health IT R4 (`launch.smarthealthit.org`) |
+| Launch mode | Provider standalone (sandbox launch type `2`) |
+| Settings to enter | None. `launch.html` supplies the sandbox configuration. No separate launcher setup or registration is needed. |
 
-The **Health Check** on the landing page confirms static hosting only; SMART authentication and FHIR retrieval are checked after sign-in.
+1. On **Clinician Sign-In**, select **Sign In**. The **Hosting Operational** message confirms that the site is available. The app checks access to FHIR data after sign-in.
+2. On **Practitioner Login**, choose any demo practitioner, leave the prefilled password unchanged, and select **Login**. Never enter a real password.
+3. On **Authorize App Launch**, review the requested read-only permissions and select **Approve**.
+4. **Confirm a successful launch.** The browser returns to `index.html`. The **Diabetes Patient Directory** should display **Demographics** filters and a populated **Patients** table.
+5. **Try a patient search.** Type `Klocko` in **Name, Patient ID, or MRN**. The table filters as you type. Select **View** beside **Albertina Klocko**. Under **Clinical Monitoring**, locate **Latest HbA1c** and its chart in **Historical Trends**. If the sample record is unavailable, select **Clear All** and open another patient.
+6. Select **Back to Patient Directory** to return to the filtered results. When finished, open the clinician menu in the upper-right corner and select **Sign Out** to return to the sign-in page.
 
 ## Requirement 1: Working app and clear purpose
 
-**Intended user:** Clinicians reviewing synthetic patients with recorded diabetes.
+**Intended user and problem.** A clinician preparing for a diabetes follow-up visit needs to determine how a patient’s results have changed and which conditions and medication orders are relevant. A single laboratory value provides little context for that review.
 
-**Purpose:** GlycoAtlas helps clinicians review a patient's diabetes-related information by bringing longitudinal laboratory results, clinical history, medication orders, monitoring, and care plans into a single dashboard.
+**What the clinician can do.** The directory identifies patients with a recorded diabetes diagnosis code (SNOMED CT `44054006`), regardless of clinical status. Clinicians can search by name or identifier, filter by age group, gender, or vital status, and select **View** to review one patient across three tabs.
 
-The starter app displayed a patient-facing summary with a sharing link. GlycoAtlas changes the launch to clinician standalone and introduces a diagnosis-based directory with demographic filters, a separate patient dashboard, longitudinal charts and a structured clinical review. It does not generate sharing links or provide decision-making recommendations.
+- **Clinical Monitoring** plots HbA1c, blood pressure, and LDL cholesterol over time and compares the latest and previous kidney and lipid results.
+- **Clinical History** groups recorded conditions so clinicians can distinguish diabetes complications from other diagnoses.
+- **Diabetes Management** displays available care plans, goals, and medication orders and identifies orders linked to a recorded diabetes diagnosis.
+
+**Changes from the starter app.** The [starter app](https://github.com/samoanGuy7/Smart-App) let a patient view and share their own summary. I switched to clinician sign-in, added a searchable directory across patients, and built the dashboard with trend charts and side-by-side laboratory comparisons. Clinicians can return to their filtered results without repeating the search.
 
 ## Requirement 2: FHIR data retrieval and use
 
