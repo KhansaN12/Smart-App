@@ -53,22 +53,29 @@ I built the three-tab dashboard to chart `Observation` results by date and flag 
 
 ## Requirement 2: FHIR data retrieval and use
 
-The app connects to the protected SMART Health IT R4 sandbox. Requests are made through the authorized SMART JavaScript client, not the open FHIR endpoint. Only read/search operations are used.
+**Sandbox.** GlycoAtlas retrieves synthetic records from the protected SMART Health IT R4 sandbox. [launch.html](launch.html) sets the FHIR base URL to `https://launch.smarthealthit.org/v/r4/sim/…/fhir`. In [smart.js](smart.js), `smartRead()` sends authorized GET requests through `client.request()`.
 
-| Resource | Example search or read (relative to the authorized FHIR base URL) | Use in the app |
+**Requests and results.** Paths are relative to the FHIR base URL. `{id}` represents the selected patient’s FHIR ID. The directory examples omit field lists for readability. `_count` requests a page size.
+
+| Resource | Example GET request | How GlycoAtlas uses the response |
 | --- | --- | --- |
-| Patient | `Patient?_count=100&_elements=id,name,identifier,gender,birthDate,deceasedBoolean,deceasedDateTime`; `Patient/{id}` | Directory, demographics and selected patient identity |
-| Condition | `Condition?code=http://snomed.info/sct\|44054006`; `Condition?patient={id}` | Recorded diagnosis cohort; diagnoses, complications and clinical history |
-| Observation | `Observation?patient={id}` | Laboratory results, blood pressure, physical measurements and smoking status |
-| MedicationRequest | `MedicationRequest?patient={id}` | Recorded medication orders, dosage instructions and status |
-| Procedure | `Procedure?patient={id}` | Recorded preventive examinations |
-| Immunization | `Immunization?patient={id}` | Recorded vaccination history |
-| CarePlan | `CarePlan?patient={id}` | Recorded diabetes self-management plans |
-| Goal | `Goal?patient={id}` | Care plan-linked goals and recorded statuses |
+| Practitioner | `Practitioner/{practitionerId}` | `setupClinicianAccount()` retrieves the clinician’s name for the account menu when the practitioner ID and read permission are available. |
+| Condition | `Condition?_count=100&code=http://snomed.info/sct%7C44054006`<br>`Condition?patient={id}&_count=250` | The first search defines the directory. The second supplies diagnoses, complications, comorbidities, and clinical status for **Clinical History**. |
+| Patient | `Patient?_id={id1},{id2}&_count=100`<br>`Patient/{id}` | The search populates directory rows and filters. The individual read supplies demographics, MRN, phone, language, and address for the patient header. |
+| Observation | `Observation?patient={id}&_count=250` | **Clinical Monitoring** displays HbA1c, glucose, blood pressure, kidney and lipid results, physical measurements, and smoking status. |
+| Procedure | `Procedure?patient={id}&_count=250` | `latestPreventiveExam()` considers completed procedures and qualifying observations to find the latest recorded diabetic eye and foot exams. |
+| Immunization | `Immunization?patient={id}&_count=250` | **Health & Preventive Monitoring** shows the latest completed influenza and pneumococcal vaccinations and their recorded dates. |
+| MedicationRequest | `MedicationRequest?patient={id}&_count=250` | Displays orders, dosage instructions, dates, and status. `medGroup()` checks `reasonCode` or a `reasonReference` to a diabetes diagnosis for **Linked to Diabetes**. |
+| CarePlan | `CarePlan?patient={id}&_count=250` | **Diabetes Management** identifies self-management plans by category and displays recorded activities and their statuses. |
+| Goal | `Goal?patient={id}&_count=250` | `renderManagement()` matches the goal ID in each `CarePlan.goal[].reference` to `Goal.id` to display linked goals and statuses under the correct plan. |
 
-The directory joins the `Condition.subject.reference` (Patient/id) to Patient.id. The current cohort is limited to the recorded exact SNOMED CT code 44054006 regardless of clinical status; it is not an exhaustive registry of all diabetes types or active diagnoses. Each dashboard request uses the selected patient ID and validates returned patient references. Bundle pagination is followed, and duplicate resource IDs are suppressed. The app does not infer a new diagnosis from laboratory values.
+**How the app matches records and displays results**
 
-In `index.html`, `loadPatients()` reads patient and condition search Bundles and joins these records. In `patient.html`, `collect(type)` retrieves patient-specific resources; `observationRecords()` parses actual Observation quantities, dates, status, LOINC codes and units. `clinical.js` presents selected monitoring results, conditions, care plans, goals, and preventive care. `smart.js` provides the shared authorization-aware request function.
+1. **Build the directory.** In [index.html](index.html), `loadPatients()` extracts patient IDs from `Condition.subject.reference` for SNOMED CT `44054006`, regardless of clinical status. It requests patients in batches of up to 30 IDs. If that search fails, `readPages()` retrieves patient pages and the app keeps only matching IDs.
+2. **Open one patient.** Selecting **View** passes `Patient.id` to [patient.html](patient.html). After `start()` verifies the returned patient ID, `collect(type)` follows each search Bundle’s `next` link and removes duplicates by resource ID. It keeps only the requested resource type and checks that `patientRef()` returns the selected ID from `Immunization.patient.reference` or the other clinical resources’ `subject.reference`.
+3. **Trace an HbA1c result.** For example, if the selected ID is `patient-001`, the app requests `GET Observation?patient=patient-001&_count=250` and checks for a reference to `Patient/patient-001`. In [patient.html](patient.html), `observationRecords()` reads LOINC codes, values, units, and effective dates. **Latest HbA1c** shows the newest eligible numeric percentage (LOINC `4548-4`) with a valid date and status of `final`, `amended`, or `corrected`.
+
+[clinical.js](clinical.js) processes the retrieved records for laboratory comparisons, condition groups, preventive care, medication filters, and linked care goals.
 
 ## Requirement 3: SMART workflow and settings
 
