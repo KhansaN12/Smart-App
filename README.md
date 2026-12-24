@@ -1,6 +1,6 @@
 # GlycoAtlas
 
-GlycoAtlas is a read-only SMART on FHIR R4 app that helps clinicians prepare for diabetes follow-up visits. It brings a patient’s laboratory trends, clinical history, and medication orders together in one dashboard. This educational project uses synthetic records from the SMART Health IT sandbox.
+GlycoAtlas is a read-only SMART on FHIR R4 app that helps clinicians prepare for diabetes follow-up visits. It brings a patient’s laboratory trends, clinical history, and medication orders together in one dashboard. This educational project uses synthetic records from the SMART Health IT R4 sandbox.
 
 - **App:** [Open GlycoAtlas](https://khansan12.github.io/Smart-App/health.html)
 - **Repository:** [KhansaN12/Smart-App](https://github.com/KhansaN12/Smart-App)
