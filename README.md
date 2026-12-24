@@ -9,7 +9,7 @@ GlycoAtlas is a clinician-facing, read-only SMART on FHIR R4 application for dia
 
 | Item | Details |
 | --- | --- |
-| First URL to open | [https://khansan12.github.io/Smart-App/health.html](https://khansan12.github.io/Smart-App/health.html) |
+| First URL to open | `https://khansan12.github.io/Smart-App/health.html` |
 | Sandbox | SMART Health IT R4 (`launch.smarthealthit.org`) |
 | Launch mode | Provider standalone (sandbox launch type `2`) |
 | Settings to enter | None. `launch.html` supplies the sandbox configuration. No separate launcher setup or registration is needed. |
