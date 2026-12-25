@@ -66,38 +66,59 @@ Each path is relative to the FHIR base URL. [`smartRead()`](https://github.com/K
 - `{id}` is the selected patient’s FHIR logical ID (`Patient.id`).
 - `{encodedPatientIds}` is a URL-encoded list of up to 30 distinct patient IDs from matching conditions.
 - `{practitionerId}` identifies the signed-in clinician in the SMART session.
-- `{diabetesCode}` represents the SNOMED CT system and code `http://snomed.info/sct|44054006`.
 
-| Resource | Requests (all GET) | How GlycoAtlas uses the response |
-| --- | --- | --- |
-| Practitioner | `Practitioner/{practitionerId}` | Displays the signed-in clinician’s name when the practitioner ID and read permission are available. |
-| Condition | `Condition?code={diabetesCode}`<br>`Condition?patient={id}` | The first search defines the directory. The second supplies diagnoses, complications, comorbidities, and clinical status. |
-| Patient | `Patient?_id={encodedPatientIds}`<br>`Patient/{id}` | The search populates directory rows and filters. The individual read supplies demographics, MRN, phone, language, and address for the patient header. |
-| Observation | `Observation?patient={id}` | Displays glycemic trends, blood pressure, kidney and lipid results, physical measurements, and smoking status. |
-| Procedure | `Procedure?patient={id}` | Checks completed procedures and qualifying observations for the latest recorded diabetic eye and foot exams. |
-| Immunization | `Immunization?patient={id}` | Shows the latest completed influenza and pneumococcal vaccinations and their recorded dates. |
-| MedicationRequest | `MedicationRequest?patient={id}` | Displays medication orders, dosage instructions, authored dates, status, and documented links to diabetes. |
-| CarePlan | `CarePlan?patient={id}` | Identifies diabetes self-management plans by category and displays recorded activities and their statuses. |
-| Goal | `Goal?patient={id}` | Displays linked goals and their lifecycle and achievement statuses under the corresponding care plan. |
-
-<details>
-<summary>Full GET requests with query parameters</summary>
-
-```http
-GET Practitioner/{practitionerId}?_format=json
-GET Condition?_count=100&_elements=subject%2Ccode&code=http%3A%2F%2Fsnomed.info%2Fsct%7C44054006&_format=json
-GET Condition?patient={id}&_count=250&_format=json
-GET Patient?_id={encodedPatientIds}&_count=100&_elements=id%2Cname%2Cidentifier%2Cgender%2CbirthDate%2CdeceasedBoolean%2CdeceasedDateTime&_format=json
-GET Patient/{id}?_format=json
-GET Observation?patient={id}&_count=250&_format=json
-GET Procedure?patient={id}&_count=250&_format=json
-GET Immunization?patient={id}&_count=250&_format=json
-GET MedicationRequest?patient={id}&_count=250&_format=json
-GET CarePlan?patient={id}&_count=250&_format=json
-GET Goal?patient={id}&_count=250&_format=json
-```
-
-</details>
+<table>
+<thead>
+<tr><th align="left">Resource</th><th align="left" width="47%">Requests (all GET)</th><th align="left">How GlycoAtlas uses the response</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>Practitioner</td>
+<td><code>Practitioner/{practitionerId}?_format=json</code></td>
+<td>Displays the signed-in clinician’s name when the practitioner ID and read permission are available.</td>
+</tr>
+<tr>
+<td>Condition</td>
+<td><code>Condition?_count=100&amp;_elements=subject%2Ccode</code><br><code>&amp;code=http%3A%2F%2Fsnomed.info%2Fsct%7C44054006</code><br><code>&amp;_format=json</code><br><br><code>Condition?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>The first search defines the directory. The second supplies diagnoses, complications, comorbidities, and clinical status.</td>
+</tr>
+<tr>
+<td>Patient</td>
+<td><code>Patient?_id={encodedPatientIds}&amp;_count=100</code><br><code>&amp;_elements=id%2Cname%2Cidentifier%2Cgender%2C</code><br><code>birthDate%2CdeceasedBoolean%2CdeceasedDateTime</code><br><code>&amp;_format=json</code></td>
+<td>Populates patient directory rows and demographic filters.</td>
+</tr>
+<tr>
+<td>Observation</td>
+<td><code>Observation?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>Displays glycemic trends, blood pressure, kidney and lipid results, physical measurements, and smoking status.</td>
+</tr>
+<tr>
+<td>Procedure</td>
+<td><code>Procedure?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>Checks completed procedures and qualifying observations for the latest recorded diabetic eye and foot exams.</td>
+</tr>
+<tr>
+<td>Immunization</td>
+<td><code>Immunization?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>Shows the latest completed influenza and pneumococcal vaccinations and their recorded dates.</td>
+</tr>
+<tr>
+<td>MedicationRequest</td>
+<td><code>MedicationRequest?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>Displays medication orders, dosage instructions, authored dates, status, and documented links to diabetes.</td>
+</tr>
+<tr>
+<td>CarePlan</td>
+<td><code>CarePlan?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>Identifies diabetes self-management plans by category and displays recorded activities and their statuses.</td>
+</tr>
+<tr>
+<td>Goal</td>
+<td><code>Goal?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>Displays linked goals and their lifecycle and achievement statuses under the corresponding care plan.</td>
+</tr>
+</tbody>
+</table>
 
 ### How the resources relate
 
