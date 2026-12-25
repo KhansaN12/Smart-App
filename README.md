@@ -63,48 +63,19 @@ https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLC
 
 The paths below are relative to the FHIR base URL. They show what GlycoAtlas passes to [`client.request()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L82). `_count` requests a page size, `_elements` selects fields, and `_format=json` requests JSON.
 
-**Directory and clinician requests**
+Dashboard requests use the FHIR ID of Albertina Klocko, a synthetic sandbox patient. `{practitionerId}` comes from the signed-in clinician’s SMART session. `{encodedPatientIds}` is the list of patient IDs from matching conditions. The app encodes commas as `%2C` and the separator between the coding system and code as `%7C`.
 
-The clinician ID comes from the SMART session. The patient ID list comes from the matching conditions. These two values vary by run. The app encodes commas as `%2C` and the separator between the coding system and code as `%7C`.
-
-```http
-GET Practitioner/{practitionerId}?_format=json
-GET Condition?_count=100&_elements=subject%2Ccode&code=http%3A%2F%2Fsnomed.info%2Fsct%7C44054006&_format=json
-GET Patient?_id={encodedPatientIds}&_count=100&_elements=id%2Cname%2Cidentifier%2Cgender%2CbirthDate%2CdeceasedBoolean%2CdeceasedDateTime&_format=json
-```
-
-If an ID search fails or misses patients, the app requests patient pages without the ID filter and keeps only matching IDs.
-
-```http
-GET Patient?_count=100&_elements=id%2Cname%2Cidentifier%2Cgender%2CbirthDate%2CdeceasedBoolean%2CdeceasedDateTime&_format=json
-```
-
-**Patient dashboard requests**
-
-Selecting **View** for Albertina Klocko, a synthetic sandbox patient, generates these initial requests. The app reads her Patient record first and then starts seven searches in parallel.
-
-```http
-GET Patient/c6e10999-2d4f-405d-964c-2e61f0aebd76?_format=json
-GET Observation?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
-GET Condition?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
-GET MedicationRequest?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
-GET Procedure?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
-GET Immunization?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
-GET CarePlan?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
-GET Goal?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
-```
-
-| Resource | How GlycoAtlas uses the response |
-| --- | --- |
-| Practitioner | Displays the signed-in clinician’s name when the practitioner ID and read permission are available. |
-| Condition | The first search defines the directory. The second supplies diagnoses, complications, comorbidities, and clinical status. |
-| Patient | The search populates directory rows and filters. The individual read supplies demographics, MRN, phone, language, and address for the patient header. |
-| Observation | Displays glycemic trends, blood pressure, kidney and lipid results, physical measurements, and smoking status. |
-| Procedure | Checks completed procedures and qualifying observations for the latest recorded diabetic eye and foot exams. |
-| Immunization | Shows the latest completed influenza and pneumococcal vaccinations and their recorded dates. |
-| MedicationRequest | Displays medication orders, dosage instructions, authored dates, status, and documented links to diabetes. |
-| CarePlan | Identifies diabetes self-management plans by category and displays recorded activities and their statuses. |
-| Goal | Displays linked goals and their lifecycle and achievement statuses under the corresponding care plan. |
+| Resource | Requests (all GET) | How GlycoAtlas uses the response |
+| --- | --- | --- |
+| Practitioner | `Practitioner/{practitionerId}?_format=json` | Displays the signed-in clinician’s name when the practitioner ID and read permission are available. |
+| Condition | `Condition?_count=100&_elements=subject%2Ccode&code=http%3A%2F%2Fsnomed.info%2Fsct%7C44054006&_format=json`<br><br>`Condition?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json` | The first search defines the directory. The second supplies diagnoses, complications, comorbidities, and clinical status. |
+| Patient | `Patient?_id={encodedPatientIds}&_count=100&_elements=id%2Cname%2Cidentifier%2Cgender%2CbirthDate%2CdeceasedBoolean%2CdeceasedDateTime&_format=json`<br><br>**Fallback** `Patient?_count=100&_elements=id%2Cname%2Cidentifier%2Cgender%2CbirthDate%2CdeceasedBoolean%2CdeceasedDateTime&_format=json`<br><br>`Patient/c6e10999-2d4f-405d-964c-2e61f0aebd76?_format=json` | The search populates directory rows and filters. The individual read supplies demographics, MRN, phone, language, and address for the patient header. |
+| Observation | `Observation?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json` | Displays glycemic trends, blood pressure, kidney and lipid results, physical measurements, and smoking status. |
+| Procedure | `Procedure?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json` | Checks completed procedures and qualifying observations for the latest recorded diabetic eye and foot exams. |
+| Immunization | `Immunization?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json` | Shows the latest completed influenza and pneumococcal vaccinations and their recorded dates. |
+| MedicationRequest | `MedicationRequest?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json` | Displays medication orders, dosage instructions, authored dates, status, and documented links to diabetes. |
+| CarePlan | `CarePlan?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json` | Identifies diabetes self-management plans by category and displays recorded activities and their statuses. |
+| Goal | `Goal?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json` | Displays linked goals and their lifecycle and achievement statuses under the corresponding care plan. |
 
 ### How the resources relate
 
@@ -112,13 +83,13 @@ GET Goal?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
 
 GlycoAtlas searches `Condition` for SNOMED CT `44054006` (type 2 diabetes mellitus), regardless of clinical status. It extracts unique patient IDs from `Condition.subject.reference`, so multiple matching diagnoses produce one row per patient.
 
-The app retrieves selected `Patient` fields in groups of up to 30 IDs per search. The browser filters the resulting directory by name, patient ID, MRN, gender, age, and vital status.
+[`loadPatients()`](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L157) retrieves selected `Patient` fields in groups of up to 30 IDs per search. If an ID search fails or misses patients, the app requests patient pages without the ID filter and keeps only matching IDs. In the browser, [`filtered()`](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L195) filters the resulting directory by name, patient ID, MRN, gender, age, and vital status.
 
 **2. Retrieve the selected patient’s clinical records**
 
-Selecting **View** passes `Patient.id` to the dashboard. The app reads `Patient/{id}`, verifies the returned resource type and ID, and uses that same ID in the `patient` parameter of each clinical search.
+Selecting **View** passes `Patient.id` to the dashboard. [`start()`](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L522) reads `Patient/{id}`, verifies the returned resource type and ID, and starts seven clinical searches in parallel using that ID in the `patient` parameter.
 
-For each search, the app follows the `next` link in each FHIR Bundle until no further page remains. It checks the resource type, verifies the selected patient’s ID against `Immunization.patient.reference` or the other clinical resources’ `subject.reference`, and removes duplicates by resource ID within each type.
+For each search, [`collect()`](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L171) follows the `next` link in each FHIR Bundle until no further page remains. It checks the resource type, verifies the selected patient’s ID against `Immunization.patient.reference` or the other clinical resources’ `subject.reference`, and removes duplicates by resource ID within each type.
 
 **3. Display the results**
 
@@ -128,19 +99,7 @@ For each search, the app follows the `next` link in each FHIR Bundle until no fu
 
 ### How the Observation search populates Latest HbA1c
 
-The app verifies that each observation references the selected patient. **Latest HbA1c** displays the newest eligible numeric percentage with LOINC `4548-4`, a valid measurement date, and a status of `final`, `amended`, or `corrected`. In the sandbox demonstration, the card showed **2.77% on 2021-03-21**. **Recorded Measurements** also showed **2.74% on 2020-12-20**. Both results appear in **Historical Trends**.
-
-### Code responsible for data retrieval and processing
-
-| File | Functions | Responsibility |
-| --- | --- | --- |
-| [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L34) | `FHIR.oauth2.authorize()` | Configures the sandbox connection and initiates SMART authorization. |
-| [smart.js](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L79) | `requireSmart()`, `fhirURL()`, `smartRead()` | Obtains the authorized client, validates URLs, and sends GET requests through `client.request()`. |
-| [index.html](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L157) | `loadPatients()`, `patientId()`, `readPages()` | Retrieves matching diagnoses, extracts patient IDs, and follows directory search pages. |
-| [index.html](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L195) | `filtered()`, `openPatient()` | Applies demographic filters and passes the selected patient ID to the dashboard. |
-| [patient.html](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L171) | `start()`, `collect()`, `loadType()`, `patientRef()` | Retrieves patient-specific records, verifies references, and processes search Bundles. |
-| [patient.html](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L247) | `observationRecords()`, `metric()`, `buildSeries()` | Processes observations, selects eligible results, and prepares chart series. |
-| [clinical.js](https://github.com/KhansaN12/Smart-App/blob/main/clinical.js#L79) | `renderMonitoring()`, `conditionGroup()`, `medGroup()`, `renderManagement()`, `renderPreventive()` | Organizes laboratory comparisons, diagnoses, medication links, care plans, goals, and preventive care. |
+After the patient reference check, [`observationRecords()`](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L247) sorts recognized measurements by effective date. **Latest HbA1c** displays the newest eligible numeric percentage with LOINC `4548-4`, a valid measurement date, and a status of `final`, `amended`, or `corrected`. In the sandbox demonstration, the card showed **2.77% on 2021-03-21**. **Recorded Measurements** also showed **2.74% on 2020-12-20**. Both results appear in **Historical Trends**.
 
 ## Requirement 3: SMART workflow and settings
 
