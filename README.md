@@ -87,18 +87,6 @@ Each path is relative to the FHIR base URL. [`smartRead()`](https://github.com/K
 
 **Clinical History and Diabetes Management.** [`conditionGroup()`](https://github.com/KhansaN12/Smart-App/blob/main/clinical.js#L180) groups diagnoses and complications. [`medGroup()`](https://github.com/KhansaN12/Smart-App/blob/main/clinical.js#L203) links orders to diabetes through a coded reason (`MedicationRequest.reasonCode`) or a reference to a diabetes diagnosis (`reasonReference`). [`renderManagement()`](https://github.com/KhansaN12/Smart-App/blob/main/clinical.js#L217) matches the ID in each `CarePlan.goal[].reference` to `Goal.id` so goals appear under the correct plan.
 
-### Clinical Monitoring: tracing an HbA1c result
-
-Selecting **View** for Albertina Klocko in the synthetic sandbox generates this search.
-
-```http
-GET Observation?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
-```
-
-The app checks that `Observation.subject.reference` points to Albertina’s patient ID. [`observationRecords()`](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L247) reads the LOINC code, value, unit, and effective date and sorts results newest first. [`metric()`](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L266) selects the latest dated numeric percentage with LOINC `4548-4` and a status of `final`, `amended`, or `corrected`.
-
-In the demo, **Recorded Measurements** showed **2.74% on 2020-12-20** and **2.77% on 2021-03-21**. **Latest HbA1c** displayed the March result. **Historical Trends** plotted both measurements.
-
 ## Requirement 3: SMART workflow and settings
 
 | Setting | Implementation |
