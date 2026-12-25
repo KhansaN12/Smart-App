@@ -130,36 +130,42 @@ Each path is relative to the FHIR base URL. [`smartRead()`](https://github.com/K
 
 ## Requirement 3: SMART workflow and settings
 
-GlycoAtlas uses the [SMART JavaScript client](https://docs.smarthealthit.org/client-js/) (`fhirclient` 3.0.1), loaded from jsDelivr in [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L8). The library handles OAuth 2.0 and OpenID Connect. GlycoAtlas checks the resulting session before requesting FHIR data.
+GlycoAtlas uses the [SMART JavaScript client](https://docs.smarthealthit.org/client-js/) ([`fhirclient` 3.0.1](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L8)) for the OAuth 2.0 authorization code flow with Proof Key for Code Exchange (PKCE). The SMART Health IT R4 sandbox handles practitioner sign-in and approval. The library handles the redirects, code exchange, and authorized FHIR requests.
+
+**FHIR base URL (`iss`)**
+
+`https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir`
 
 | Component | How GlycoAtlas implements it |
 | --- | --- |
 | Launch type | **Provider standalone** (sandbox option `2`). The clinician opens [health.html](https://github.com/KhansaN12/Smart-App/blob/main/health.html#L12) outside an EHR and selects **Sign In**. The app supplies the server URL and requests no `launch/patient` context. The clinician selects a patient from the directory after sign-in. |
-| FHIR server base URL (`iss`) | [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L28) encodes `launchOptions` to build `sandboxIss`, the protected SMART Health IT R4 URL shown in [Requirement 2](#requirement-2-fhir-data-retrieval-and-use). The library checks `{iss}/.well-known/smart-configuration` to discover the authorization and token endpoints. |
+| FHIR server base URL (`iss`) | [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L28) encodes `launchOptions` to build `sandboxIss` and passes it as `iss`. The library reads `{iss}/.well-known/smart-configuration` to discover the authorization and token endpoints. |
 | Client ID | `my_web_app` identifies GlycoAtlas to the authorization server. A client secret authenticates a confidential client. GlycoAtlas is a browser-based public client and uses PKCE without a client secret. The access token temporarily authorizes FHIR requests within the granted permissions. |
 | Scopes | [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L38) requests two identity scopes and nine read-only resource scopes. Each `user/Resource.read` scope requests permission to read and search that resource across patients accessible to the signed-in clinician. The authorization server may grant fewer scopes than requested. |
-| Redirect URI | `index.html` resolves to `https://khansan12.github.io/Smart-App/index.html`. A registered client’s redirect URI must match the allowed URL so the authorization code reaches the intended app. |
-| Starting authorization | [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L34) calls `FHIR.oauth2.authorize()` with `clientId`, `scope`, `redirectUri`, and `iss`. The library saves a random `state` and a PKCE verifier in the browser session. It redirects the browser to the authorization server with the state and an S256 challenge derived from the verifier. |
-| Completing authorization | After **Practitioner Login** and **Approve**, the sandbox redirects to `index.html` with `code` and `state`. In [index.html](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L237), `startDirectory()` calls `requireSmart()` in [smart.js](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L51). Its call to `FHIR.oauth2.ready()` uses the returned state to find the saved session, exchanges the code and verifier at the token endpoint, and returns an authorized client. |
+| Redirect URI | The library resolves the [configured redirect](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L53) (`index.html`) to `https://khansan12.github.io/Smart-App/index.html`. For a registered client, this URL must match the registered redirect URI so the authorization code reaches the intended app. |
+| Starting authorization | [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L34) calls `FHIR.oauth2.authorize()` with `clientId`, `scope`, `redirectUri`, and `iss` to redirect the browser to the sandbox authorization endpoint. |
+| Completing authorization | In [index.html](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L237), `startDirectory()` calls `requireSmart()` in [smart.js](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L51). This function calls `FHIR.oauth2.ready()` to complete the code exchange or restore an existing session. |
 
 ### Requested scopes
 
-- `openid` requests an ID token for the signed-in user. `fhirUser` requests the FHIR reference identifying that user.
-- `user/Practitioner.read` retrieves the clinician’s display name for the account menu.
-- `user/Patient.read` supplies directory demographics and the patient header.
-- `user/Condition.read` identifies the diabetes cohort and supplies clinical history.
-- `user/Observation.read` supplies laboratory results, vital signs, and trends.
-- `user/Procedure.read` supplies recorded eye and foot examinations.
-- `user/Immunization.read` supplies influenza and pneumococcal vaccination records.
-- `user/MedicationRequest.read` supplies medication orders and their documented reasons.
-- `user/CarePlan.read` supplies diabetes self-management plans and activities.
-- `user/Goal.read` supplies goals linked to those plans.
+- `openid` requests an OpenID Connect ID token. `fhirUser` requests the signed-in clinician’s FHIR reference in that token.
+- `user/Practitioner.read` — Clinician name for the account menu.
+- `user/Patient.read` — Directory demographics and the patient header.
+- `user/Condition.read` — Diabetes cohort selection and clinical history.
+- `user/Observation.read` — Laboratory results, vital signs, and trends.
+- `user/Procedure.read` — Recorded eye and foot examinations.
+- `user/Immunization.read` — Influenza and pneumococcal vaccination records.
+- `user/MedicationRequest.read` — Medication orders and their documented reasons.
+- `user/CarePlan.read` — Diabetes self-management plans and activities.
+- `user/Goal.read` — Goals linked to those plans.
 
-### From authorization to FHIR data
+### From sign-in to the patient dashboard
 
-Proof Key for Code Exchange (PKCE) ties the authorization code to the browser session that started sign-in. The server checks the verifier against the earlier challenge before issuing the access token.
-
-[`requireSmart()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L52) checks for an access token, Patient read access, and the expected sandbox URL. [`smartRead()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L79) sends GET requests through `client.request()`, which adds the access token as a Bearer credential. The directory first searches for diabetes diagnoses. When the clinician selects **View**, [patient.html](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L522) reuses the session in the same tab to request that patient’s records.
+1. **Start sign-in.** When the clinician selects **Sign In**, `authorize()` saves a random `state` and a PKCE `code_verifier` in the browser session. It sends `state` and an S256 `code_challenge` derived from the verifier to the authorization server.
+2. **Approve access.** The clinician chooses a demo practitioner, selects **Login**, and reviews the requested permissions. After **Approve**, the server redirects the browser to `index.html` with a one-time authorization `code` and the original `state`.
+3. **Exchange the code.** `ready()` uses `state` to find the saved sign-in session. It sends the code and verifier to the token endpoint. The server checks the verifier against the challenge and returns an access token. The library saves the token response and returns an authorized FHIR client.
+4. **Load the directory.** [`requireSmart()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L52) checks for an access token, `Patient` read access, and the expected sandbox URL. [`loadPatients()`](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L165) searches `Condition` for diabetes diagnoses and retrieves matching `Patient` records. For each GET, [`smartRead()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L79) calls `client.request()`, which adds the `Authorization: Bearer {access_token}` header.
+5. **Open a patient.** Selecting [**View**](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L230) passes `Patient.id` to [patient.html](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L522). The dashboard reuses the authorized session in the same tab to retrieve that patient’s records.
 
 ## Requirement 4: Accurate and understandable information
 
