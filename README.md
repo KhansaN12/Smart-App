@@ -53,23 +53,58 @@ I built the three-tab dashboard to chart `Observation` results by date and flag 
 
 ## Requirement 2: FHIR data retrieval and use
 
-GlycoAtlas retrieves synthetic records from the protected **SMART Health IT R4 sandbox**. The authorized SMART client sends read-only HTTP GET requests to the FHIR base URL configured in [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L28), `https://launch.smarthealthit.org/v/r4/sim/…/fhir`.
+GlycoAtlas retrieves synthetic records from the protected **SMART Health IT R4 sandbox**. [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L28) builds this FHIR base URL.
 
-### FHIR resources and requests
+```text
+https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir
+```
 
-Paths are relative to the FHIR base URL. `{id}` is the selected patient’s FHIR ID. `_count` specifies the requested page size. For readability, the examples omit the directory’s `_elements` field lists and the `_format=json` parameter.
+### FHIR resources and GET requests
 
-| Resource | Example GET requests | How GlycoAtlas uses the response |
-| --- | --- | --- |
-| Practitioner | `Practitioner/{practitionerId}` | Displays the signed-in clinician’s name when the practitioner ID and read permission are available. |
-| Condition | `Condition?_count=100&code=http://snomed.info/sct%7C44054006`<br>`Condition?patient={id}&_count=250` | The first search defines the directory. The second supplies diagnoses, complications, comorbidities, and clinical status. |
-| Patient | `Patient?_id={id1},{id2}&_count=100`<br>`Patient/{id}` | The search populates directory rows and filters. The individual read supplies demographics, MRN, phone, language, and address for the patient header. |
-| Observation | `Observation?patient={id}&_count=250` | Displays glycemic trends, blood pressure, kidney and lipid results, physical measurements, and smoking status. |
-| Procedure | `Procedure?patient={id}&_count=250` | Checks completed procedures and qualifying observations for the latest recorded diabetic eye and foot exams. |
-| Immunization | `Immunization?patient={id}&_count=250` | Shows the latest completed influenza and pneumococcal vaccinations and their recorded dates. |
-| MedicationRequest | `MedicationRequest?patient={id}&_count=250` | Displays medication orders, dosage instructions, authored dates, status, and documented links to diabetes. |
-| CarePlan | `CarePlan?patient={id}&_count=250` | Identifies diabetes self-management plans by category and displays recorded activities and their statuses. |
-| Goal | `Goal?patient={id}&_count=250` | Displays linked goals and their lifecycle and achievement statuses under the corresponding care plan. |
+The paths below are relative to the FHIR base URL. They show what GlycoAtlas passes to [`client.request()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L82). `_count` requests a page size, `_elements` selects fields, and `_format=json` requests JSON.
+
+**Directory and clinician requests**
+
+The clinician ID comes from the SMART session. The patient ID list comes from the matching conditions. These two values vary by run. The app encodes commas as `%2C` and the separator between the coding system and code as `%7C`.
+
+```http
+GET Practitioner/{practitionerId}?_format=json
+GET Condition?_count=100&_elements=subject%2Ccode&code=http%3A%2F%2Fsnomed.info%2Fsct%7C44054006&_format=json
+GET Patient?_id={encodedPatientIds}&_count=100&_elements=id%2Cname%2Cidentifier%2Cgender%2CbirthDate%2CdeceasedBoolean%2CdeceasedDateTime&_format=json
+```
+
+If an ID search fails or misses patients, the app requests patient pages without the ID filter and keeps only matching IDs.
+
+```http
+GET Patient?_count=100&_elements=id%2Cname%2Cidentifier%2Cgender%2CbirthDate%2CdeceasedBoolean%2CdeceasedDateTime&_format=json
+```
+
+**Patient dashboard requests**
+
+Selecting **View** for Albertina Klocko, a synthetic sandbox patient, generates these initial requests. The app reads her Patient record first and then starts seven searches in parallel.
+
+```http
+GET Patient/c6e10999-2d4f-405d-964c-2e61f0aebd76?_format=json
+GET Observation?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
+GET Condition?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
+GET MedicationRequest?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
+GET Procedure?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
+GET Immunization?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
+GET CarePlan?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
+GET Goal?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250&_format=json
+```
+
+| Resource | How GlycoAtlas uses the response |
+| --- | --- |
+| Practitioner | Displays the signed-in clinician’s name when the practitioner ID and read permission are available. |
+| Condition | The first search defines the directory. The second supplies diagnoses, complications, comorbidities, and clinical status. |
+| Patient | The search populates directory rows and filters. The individual read supplies demographics, MRN, phone, language, and address for the patient header. |
+| Observation | Displays glycemic trends, blood pressure, kidney and lipid results, physical measurements, and smoking status. |
+| Procedure | Checks completed procedures and qualifying observations for the latest recorded diabetic eye and foot exams. |
+| Immunization | Shows the latest completed influenza and pneumococcal vaccinations and their recorded dates. |
+| MedicationRequest | Displays medication orders, dosage instructions, authored dates, status, and documented links to diabetes. |
+| CarePlan | Identifies diabetes self-management plans by category and displays recorded activities and their statuses. |
+| Goal | Displays linked goals and their lifecycle and achievement statuses under the corresponding care plan. |
 
 ### How the resources relate
 
@@ -77,11 +112,11 @@ Paths are relative to the FHIR base URL. `{id}` is the selected patient’s FHIR
 
 GlycoAtlas searches `Condition` for SNOMED CT `44054006` (type 2 diabetes mellitus), regardless of clinical status. It extracts unique patient IDs from `Condition.subject.reference`, so multiple matching diagnoses produce one row per patient.
 
-The app retrieves selected `Patient` fields in groups of up to 30 IDs per search. If an ID search fails or misses patients, it retrieves pages of `Patient` records and keeps only matching IDs. The browser filters the resulting directory by name, patient ID, MRN, gender, age, and vital status.
+The app retrieves selected `Patient` fields in groups of up to 30 IDs per search. The browser filters the resulting directory by name, patient ID, MRN, gender, age, and vital status.
 
 **2. Retrieve the selected patient’s clinical records**
 
-Selecting **View** passes `Patient.id` to the dashboard. The app reads `Patient/{id}`, verifies the returned resource type and ID, and starts seven clinical searches in parallel using `patient={id}`.
+Selecting **View** passes `Patient.id` to the dashboard. The app reads `Patient/{id}`, verifies the returned resource type and ID, and uses that same ID in the `patient` parameter of each clinical search.
 
 For each search, the app follows the `next` link in each FHIR Bundle until no further page remains. It checks the resource type, verifies the selected patient’s ID against `Immunization.patient.reference` or the other clinical resources’ `subject.reference`, and removes duplicates by resource ID within each type.
 
@@ -91,13 +126,7 @@ For each search, the app follows the `next` link in each FHIR Bundle until no fu
 - **Clinical History** groups conditions into diabetes diagnoses, complications, relevant comorbidities, and other conditions.
 - **Diabetes Management** matches the ID in `CarePlan.goal[].reference` to `Goal.id`. It identifies diabetes-linked medication orders through `MedicationRequest.reasonCode` or a `reasonReference` to a recorded diabetes diagnosis.
 
-### Example of patient-specific data retrieval
-
-For Albertina Klocko, a synthetic sandbox patient, GlycoAtlas requests observations using her FHIR ID.
-
-```http
-GET Observation?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250
-```
+### How the Observation search populates Latest HbA1c
 
 The app verifies that each observation references the selected patient. **Latest HbA1c** displays the newest eligible numeric percentage with LOINC `4548-4`, a valid measurement date, and a status of `final`, `amended`, or `corrected`. In the sandbox demonstration, the card showed **2.77% on 2021-03-21**. **Recorded Measurements** also showed **2.74% on 2020-12-20**. Both results appear in **Historical Trends**.
 
