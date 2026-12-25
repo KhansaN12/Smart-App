@@ -169,11 +169,12 @@ GlycoAtlas uses the [SMART JavaScript client](https://docs.smarthealthit.org/cli
 
 ## Requirement 4: Accurate and understandable information
 
-The dashboard displays the recorded data, not simulated chart points or invented clinical values. It identifies measurements by code and unit, uses dated results and a time-scaled trend, and retains the source numerical values for plotting. Final/amended/corrected observations with appropriate dates and units support trend displays. Values are rounded for readability without changing the underlying data.
-
-Missing data is labelled **Not Recorded** or **No matching records returned**; retrieval errors are shown separately as unavailable. Missing data does not establish the absence of a condition, medication, vaccination or exam. A medication order does not establish current use. Recorded goal and care plan statuses are displayed as recorded, not inferred.
-
-HbA1c shading indicates the diagnostic threshold of 6.5%, not a personalized treatment target or a diagnosis. Glucose shading is limited to coded fasting plasma glucose in mg/dL. The sandbox can contain incomplete, old, inconsistent or physiologically unusual synthetic measurements: the app retains reported values rather than replacing them. Charts support clinical review only.
+- **Reviewing results.** Clinicians can compare **Latest** and **Previous** kidney and lipid results with the same LOINC code and unit. **Recorded Measurements** lists each result, measurement date, and status. Numeric results display up to two decimal places.
+- **Missing information.** **Not Recorded** for a diabetic eye exam means the app found no qualifying record. The exam may still have taken place.
+- **Loading and errors.** **Latest HbA1c** shows **Loading…** during retrieval, **Not Recorded** if no eligible result is returned, and **Unavailable** if the observation request fails.
+- **Filtered results.** If a condition filter excludes every row, **Recorded Conditions** shows “No matching records returned.” Clinicians can use **Previous** and **Next** to review up to 20 records per page.
+- **Chart limits.** Trends use dated numeric results with supported codes, recorded units, and a status of `final`, `amended`, or `corrected`. Shading marks diagnostic thresholds for HbA1c (≥6.5%) and explicitly coded fasting plasma glucose (≥126 mg/dL). It neither establishes a diagnosis nor defines an individual treatment goal.
+- **Record limitations.** Synthetic sandbox records may be incomplete or outdated. A prescription listed under **Medication Orders** does not confirm that the patient takes the medication.
 
 ## Requirement 5: Responsible development
 
