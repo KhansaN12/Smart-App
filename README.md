@@ -53,29 +53,65 @@ I built the three-tab dashboard to chart `Observation` results by date and flag 
 
 ## Requirement 2: FHIR data retrieval and use
 
-**Sandbox.** GlycoAtlas retrieves synthetic records from the protected SMART Health IT R4 sandbox. [launch.html](launch.html) sets the FHIR base URL to `https://launch.smarthealthit.org/v/r4/sim/…/fhir`. In [smart.js](smart.js), `smartRead()` sends authorized GET requests through `client.request()`.
+GlycoAtlas retrieves synthetic records from the protected **SMART Health IT R4 sandbox**. The authorized SMART client sends read-only HTTP GET requests to the FHIR base URL configured in [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L28), `https://launch.smarthealthit.org/v/r4/sim/…/fhir`.
 
-**Requests and results.** Paths are relative to the FHIR base URL. `{id}` represents the selected patient’s FHIR ID. The directory examples omit field lists for readability. `_count` requests a page size.
+### FHIR resources and requests
 
-| Resource | Example GET request | How GlycoAtlas uses the response |
+Paths are relative to the FHIR base URL. `{id}` is the selected patient’s FHIR ID. `_count` specifies the requested page size. For readability, the examples omit the directory’s `_elements` field lists and the `_format=json` parameter.
+
+| Resource | Example GET requests | How GlycoAtlas uses the response |
 | --- | --- | --- |
-| Practitioner | `Practitioner/{practitionerId}` | `setupClinicianAccount()` retrieves the clinician’s name for the account menu when the practitioner ID and read permission are available. |
-| Condition | `Condition?_count=100&code=http://snomed.info/sct%7C44054006`<br>`Condition?patient={id}&_count=250` | The first search defines the directory. The second supplies diagnoses, complications, comorbidities, and clinical status for **Clinical History**. |
+| Practitioner | `Practitioner/{practitionerId}` | Displays the signed-in clinician’s name when the practitioner ID and read permission are available. |
+| Condition | `Condition?_count=100&code=http://snomed.info/sct%7C44054006`<br>`Condition?patient={id}&_count=250` | The first search defines the directory. The second supplies diagnoses, complications, comorbidities, and clinical status. |
 | Patient | `Patient?_id={id1},{id2}&_count=100`<br>`Patient/{id}` | The search populates directory rows and filters. The individual read supplies demographics, MRN, phone, language, and address for the patient header. |
-| Observation | `Observation?patient={id}&_count=250` | **Clinical Monitoring** displays HbA1c, glucose, blood pressure, kidney and lipid results, physical measurements, and smoking status. |
-| Procedure | `Procedure?patient={id}&_count=250` | `latestPreventiveExam()` considers completed procedures and qualifying observations to find the latest recorded diabetic eye and foot exams. |
-| Immunization | `Immunization?patient={id}&_count=250` | **Health & Preventive Monitoring** shows the latest completed influenza and pneumococcal vaccinations and their recorded dates. |
-| MedicationRequest | `MedicationRequest?patient={id}&_count=250` | Displays orders, dosage instructions, dates, and status. `medGroup()` checks `reasonCode` or a `reasonReference` to a diabetes diagnosis for **Linked to Diabetes**. |
-| CarePlan | `CarePlan?patient={id}&_count=250` | **Diabetes Management** identifies self-management plans by category and displays recorded activities and their statuses. |
-| Goal | `Goal?patient={id}&_count=250` | `renderManagement()` matches the goal ID in each `CarePlan.goal[].reference` to `Goal.id` to display linked goals and statuses under the correct plan. |
+| Observation | `Observation?patient={id}&_count=250` | Displays glycemic trends, blood pressure, kidney and lipid results, physical measurements, and smoking status. |
+| Procedure | `Procedure?patient={id}&_count=250` | Checks completed procedures and qualifying observations for the latest recorded diabetic eye and foot exams. |
+| Immunization | `Immunization?patient={id}&_count=250` | Shows the latest completed influenza and pneumococcal vaccinations and their recorded dates. |
+| MedicationRequest | `MedicationRequest?patient={id}&_count=250` | Displays medication orders, dosage instructions, authored dates, status, and documented links to diabetes. |
+| CarePlan | `CarePlan?patient={id}&_count=250` | Identifies diabetes self-management plans by category and displays recorded activities and their statuses. |
+| Goal | `Goal?patient={id}&_count=250` | Displays linked goals and their lifecycle and achievement statuses under the corresponding care plan. |
 
-**How the app matches records and displays results**
+### How the resources relate
 
-1. **Build the directory.** In [index.html](index.html), `loadPatients()` extracts patient IDs from `Condition.subject.reference` for SNOMED CT `44054006`, regardless of clinical status. It requests patients in batches of up to 30 IDs. If that search fails, `readPages()` retrieves patient pages and the app keeps only matching IDs.
-2. **Open one patient.** Selecting **View** passes `Patient.id` to [patient.html](patient.html). After `start()` verifies the returned patient ID, `collect(type)` follows each search Bundle’s `next` link and removes duplicates by resource ID. It keeps only the requested resource type and checks that `patientRef()` returns the selected ID from `Immunization.patient.reference` or the other clinical resources’ `subject.reference`.
-3. **Trace an HbA1c result.** For example, if the selected ID is `patient-001`, the app requests `GET Observation?patient=patient-001&_count=250` and checks for a reference to `Patient/patient-001`. In [patient.html](patient.html), `observationRecords()` reads LOINC codes, values, units, and effective dates. **Latest HbA1c** shows the newest eligible numeric percentage (LOINC `4548-4`) with a valid date and status of `final`, `amended`, or `corrected`.
+**1. Build the diabetes patient directory**
 
-[clinical.js](clinical.js) processes the retrieved records for laboratory comparisons, condition groups, preventive care, medication filters, and linked care goals.
+GlycoAtlas searches `Condition` for SNOMED CT `44054006` (type 2 diabetes mellitus), regardless of clinical status. It extracts unique patient IDs from `Condition.subject.reference`, so multiple matching diagnoses produce one row per patient.
+
+The app retrieves selected `Patient` fields in groups of up to 30 IDs per search. If an ID search fails or misses patients, it retrieves pages of `Patient` records and keeps only matching IDs. The browser filters the resulting directory by name, patient ID, MRN, gender, age, and vital status.
+
+**2. Retrieve the selected patient’s clinical records**
+
+Selecting **View** passes `Patient.id` to the dashboard. The app reads `Patient/{id}`, verifies the returned resource type and ID, and starts seven clinical searches in parallel using `patient={id}`.
+
+For each search, the app follows the `next` link in each FHIR Bundle until no further page remains. It checks the resource type, verifies the selected patient’s ID against `Immunization.patient.reference` or the other clinical resources’ `subject.reference`, and removes duplicates by resource ID within each type.
+
+**3. Display the results**
+
+- **Clinical Monitoring** uses LOINC codes, recorded values, units, and effective dates to chart trends and compare laboratory results.
+- **Clinical History** groups conditions into diabetes diagnoses, complications, relevant comorbidities, and other conditions.
+- **Diabetes Management** matches the ID in `CarePlan.goal[].reference` to `Goal.id`. It identifies diabetes-linked medication orders through `MedicationRequest.reasonCode` or a `reasonReference` to a recorded diabetes diagnosis.
+
+### Example of patient-specific data retrieval
+
+For Albertina Klocko, a synthetic sandbox patient, GlycoAtlas requests observations using her FHIR ID.
+
+```http
+GET Observation?patient=c6e10999-2d4f-405d-964c-2e61f0aebd76&_count=250
+```
+
+The app verifies that each observation references the selected patient. **Latest HbA1c** displays the newest eligible numeric percentage with LOINC `4548-4`, a valid measurement date, and a status of `final`, `amended`, or `corrected`. In the sandbox demonstration, the card showed **2.77% on 2021-03-21**. **Recorded Measurements** also showed **2.74% on 2020-12-20**. Both results appear in **Historical Trends**.
+
+### Code responsible for data retrieval and processing
+
+| File | Functions | Responsibility |
+| --- | --- | --- |
+| [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L34) | `FHIR.oauth2.authorize()` | Configures the sandbox connection and initiates SMART authorization. |
+| [smart.js](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L79) | `requireSmart()`, `fhirURL()`, `smartRead()` | Obtains the authorized client, validates URLs, and sends GET requests through `client.request()`. |
+| [index.html](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L157) | `loadPatients()`, `patientId()`, `readPages()` | Retrieves matching diagnoses, extracts patient IDs, and follows directory search pages. |
+| [index.html](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L195) | `filtered()`, `openPatient()` | Applies demographic filters and passes the selected patient ID to the dashboard. |
+| [patient.html](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L171) | `start()`, `collect()`, `loadType()`, `patientRef()` | Retrieves patient-specific records, verifies references, and processes search Bundles. |
+| [patient.html](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L247) | `observationRecords()`, `metric()`, `buildSeries()` | Processes observations, selects eligible results, and prepares chart series. |
+| [clinical.js](https://github.com/KhansaN12/Smart-App/blob/main/clinical.js#L79) | `renderMonitoring()`, `conditionGroup()`, `medGroup()`, `renderManagement()`, `renderPreventive()` | Organizes laboratory comparisons, diagnoses, medication links, care plans, goals, and preventive care. |
 
 ## Requirement 3: SMART workflow and settings
 
