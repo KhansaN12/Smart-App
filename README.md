@@ -66,18 +66,38 @@ Each path is relative to the FHIR base URL. [`smartRead()`](https://github.com/K
 - `{id}` is the selected patient’s FHIR logical ID (`Patient.id`).
 - `{encodedPatientIds}` is a URL-encoded list of up to 30 distinct patient IDs from matching conditions.
 - `{practitionerId}` identifies the signed-in clinician in the SMART session.
+- `{diabetesCode}` represents the SNOMED CT system and code `http://snomed.info/sct|44054006`.
 
 | Resource | Requests (all GET) | How GlycoAtlas uses the response |
 | --- | --- | --- |
-| Practitioner | `Practitioner/{practitionerId}?_format=json` | Displays the signed-in clinician’s name when the practitioner ID and read permission are available. |
-| Condition | `Condition?_count=100&_elements=subject%2Ccode&code=http%3A%2F%2Fsnomed.info%2Fsct%7C44054006&_format=json`<br><br>`Condition?patient={id}&_count=250&_format=json` | The first search defines the directory. The second supplies diagnoses, complications, comorbidities, and clinical status. |
-| Patient | `Patient?_id={encodedPatientIds}&_count=100&_elements=id%2Cname%2Cidentifier%2Cgender%2CbirthDate%2CdeceasedBoolean%2CdeceasedDateTime&_format=json` | The search populates directory rows and filters. The individual read supplies demographics, MRN, phone, language, and address for the patient header. |
-| Observation | `Observation?patient={id}&_count=250&_format=json` | Displays glycemic trends, blood pressure, kidney and lipid results, physical measurements, and smoking status. |
-| Procedure | `Procedure?patient={id}&_count=250&_format=json` | Checks completed procedures and qualifying observations for the latest recorded diabetic eye and foot exams. |
-| Immunization | `Immunization?patient={id}&_count=250&_format=json` | Shows the latest completed influenza and pneumococcal vaccinations and their recorded dates. |
-| MedicationRequest | `MedicationRequest?patient={id}&_count=250&_format=json` | Displays medication orders, dosage instructions, authored dates, status, and documented links to diabetes. |
-| CarePlan | `CarePlan?patient={id}&_count=250&_format=json` | Identifies diabetes self-management plans by category and displays recorded activities and their statuses. |
-| Goal | `Goal?patient={id}&_count=250&_format=json` | Displays linked goals and their lifecycle and achievement statuses under the corresponding care plan. |
+| Practitioner | `Practitioner/{practitionerId}` | Displays the signed-in clinician’s name when the practitioner ID and read permission are available. |
+| Condition | `Condition?code={diabetesCode}`<br>`Condition?patient={id}` | The first search defines the directory. The second supplies diagnoses, complications, comorbidities, and clinical status. |
+| Patient | `Patient?_id={encodedPatientIds}`<br>`Patient/{id}` | The search populates directory rows and filters. The individual read supplies demographics, MRN, phone, language, and address for the patient header. |
+| Observation | `Observation?patient={id}` | Displays glycemic trends, blood pressure, kidney and lipid results, physical measurements, and smoking status. |
+| Procedure | `Procedure?patient={id}` | Checks completed procedures and qualifying observations for the latest recorded diabetic eye and foot exams. |
+| Immunization | `Immunization?patient={id}` | Shows the latest completed influenza and pneumococcal vaccinations and their recorded dates. |
+| MedicationRequest | `MedicationRequest?patient={id}` | Displays medication orders, dosage instructions, authored dates, status, and documented links to diabetes. |
+| CarePlan | `CarePlan?patient={id}` | Identifies diabetes self-management plans by category and displays recorded activities and their statuses. |
+| Goal | `Goal?patient={id}` | Displays linked goals and their lifecycle and achievement statuses under the corresponding care plan. |
+
+<details>
+<summary>Full GET requests with query parameters</summary>
+
+```http
+GET Practitioner/{practitionerId}?_format=json
+GET Condition?_count=100&_elements=subject%2Ccode&code=http%3A%2F%2Fsnomed.info%2Fsct%7C44054006&_format=json
+GET Condition?patient={id}&_count=250&_format=json
+GET Patient?_id={encodedPatientIds}&_count=100&_elements=id%2Cname%2Cidentifier%2Cgender%2CbirthDate%2CdeceasedBoolean%2CdeceasedDateTime&_format=json
+GET Patient/{id}?_format=json
+GET Observation?patient={id}&_count=250&_format=json
+GET Procedure?patient={id}&_count=250&_format=json
+GET Immunization?patient={id}&_count=250&_format=json
+GET MedicationRequest?patient={id}&_count=250&_format=json
+GET CarePlan?patient={id}&_count=250&_format=json
+GET Goal?patient={id}&_count=250&_format=json
+```
+
+</details>
 
 ### How the resources relate
 
