@@ -1,48 +1,71 @@
 # GlycoAtlas
 
-GlycoAtlas is a read-only, provider-facing SMART on FHIR R4 app for diabetes follow-up visits. Its dashboard brings together laboratory trends, clinical history, medication orders, and care plans.
+GlycoAtlas is a clinician-facing, read-only SMART on FHIR R4 application for diabetes follow-up visits. Hosted on GitHub Pages, it uses a provider standalone launch to retrieve synthetic records from the SMART Health IT R4 sandbox. Each patient dashboard displays laboratory trends, clinical history, medication orders, and care plans.
 
-[Open GlycoAtlas](https://khansan12.github.io/Smart-App/health.html) · [GitHub repository](https://github.com/KhansaN12/Smart-App)
+- **App:** [Open GlycoAtlas](https://khansan12.github.io/Smart-App/health.html)
+- **Repository:** [KhansaN12/Smart-App](https://github.com/KhansaN12/Smart-App)
 
 ## Launch instructions
 
 | Item | Details |
 | --- | --- |
 | First URL to open | `https://khansan12.github.io/Smart-App/health.html` |
-| Sandbox | [SMART Health IT R4](https://launch.smarthealthit.org/) with synthetic records |
-| Launch mode | Provider standalone (sandbox option `2`) |
-| Settings to enter | None. `launch.html` supplies the configuration. No separate launcher setup or registration is required. |
+| Sandbox | SMART Health IT R4 (`launch.smarthealthit.org`) |
+| Launch mode | Provider standalone (sandbox launch type `2`) |
+| Settings to enter | None. `launch.html` supplies the sandbox configuration. No separate launcher setup or registration is needed. |
 
-1. Open [GlycoAtlas](https://khansan12.github.io/Smart-App/health.html). On the Clinician Sign-In page, confirm that Health Check shows *Hosting Operational*. Select **Sign In**.
-2. On Practitioner Login, choose any demo practitioner, leave the prefilled password unchanged, and select **Login**. Never enter a real password.
-3. On Authorize App Launch, review the requested permissions and select **Approve**.
-4. The browser returns to `index.html`. A successful launch shows the Diabetes Patient Directory with Demographics filters and a populated Patients table.
-5. Enter `Klocko` in **Name, Patient ID, or MRN**. Select **View** beside Albertina Klocko. If the record is unavailable, select **Clear All** and open another patient.
-6. In Clinical Monitoring, compare Latest HbA1c with the chart under Historical Trends. Open Clinical History to review diagnoses. In Diabetes Management, select **Linked to Diabetes** under Medication Orders.
-7. Select **Back to Patient Directory** to restore your search. Open the clinician menu in the upper-right corner and select **Sign Out**. The sign-in page shows “You have signed out.”
+Steps: 
 
-*Hosting Operational* confirms that GitHub Pages served the landing page. The app checks FHIR access after sign-in. If the directory fails to load, select **Retry Loading Cohort** or **Sign In Again**.
+   1. Open `https://khansan12.github.io/Smart-App/health.html` in your browser. On the **Clinician Sign-In** page, confirm that **Health Check** shows **Hosting
+      Operational**, then select **Sign In**. The app checks access to FHIR data after sign-in.
+   2. On **Practitioner Login**, choose any demo practitioner, leave the prefilled password unchanged, and select **Login**. 
+   3. On **Authorize App Launch**, review the requested read-only permissions and select **Approve**.
+   4. **Confirm a successful launch.** The browser returns to `index.html`. The **Diabetes Patient Directory** should display **Demographics** filters and a populated
+      **Patients** table.
+   5. **Find a patient.** Type `Klocko` in **Name, Patient ID, or MRN**. The table filters as you type. Select **View** beside **Albertina Klocko**. If the record is
+      unavailable, select **Clear All** and open another patient.
+   6. **Review the patient dashboard.**
+      - **Clinical Monitoring** — Compare **Latest HbA1c** with earlier results in the **Historical Trends** chart.
+      - **Clinical History** — Review the recorded diabetes diagnosis, complications, and other conditions.
+      - **Diabetes Management** — Review available care plans and goals, then check **Medication Orders** for prescriptions linked to diabetes.
+   7. Select **Back to Patient Directory** to return to the filtered results. When finished, open the clinician menu in the upper-right corner and select **Sign Out** to
+      return to the sign-in page.
 
 ## Requirement 1: Working app and clear purpose
 
-A single HbA1c result cannot show whether glycemic control has changed. Before a diabetes follow-up visit, clinicians can review trends alongside complications, medication orders, and care goals to decide what to discuss with the patient.
+**Intended user.** GlycoAtlas helps clinicians prepare for diabetes follow-up visits by providing a longitudinal view of glycemic control (HbA1c) and cardiovascular risk factors (blood pressure and LDL cholesterol).
 
-| View | What clinicians can do |
-| --- | --- |
-| Diabetes Patient Directory | Search by name, patient ID, or medical record number (MRN). Filter by age, gender, or vital status. |
-| Clinical Monitoring | Plot HbA1c or another measurement alongside blood pressure and LDL cholesterol. Compare kidney and lipid results. Review weight, height, BMI, smoking status, eye and foot exams, and vaccinations. |
-| Clinical History | Filter conditions by category or clinical status to distinguish diabetes diagnoses, complications, comorbidities, and other conditions. |
-| Diabetes Management | Review self-management plans, activities, and linked goals. Filter medication orders by status or documented links to diabetes. |
+**Problem.** A single HbA1c result cannot show whether glycemic control is improving, stable, or worsening. Clinicians review trends alongside documented complications and medication orders to decide which diabetes care goals to revisit with the patient.
 
-**Changes from the starter app.** The [starter app](https://github.com/samoanGuy7/Smart-App) lets a patient view and share an International Patient Summary. I switched to clinician sign-in and built a searchable patient directory and a three-tab dashboard with trend charts, side-by-side laboratory comparisons, and medication filters. Returning to the directory restores the clinician’s filters and page.
+**What clinicians can do**
+
+- **Diabetes Patient Directory** — Search by name, patient ID, or medical record number (MRN). Filter by age, gender, or vital status.
+- **Clinical Monitoring** — Under **Historical Trends**, use the dropdown to switch the first chart from HbA1c to another available measurement, such as blood glucose, BMI, or creatinine. Blood pressure and LDL cholesterol remain visible in separate charts. Compare the latest and previous kidney function and lipid results side by side.
+  - **Health & Preventive Monitoring** — Review weight, height, BMI, and smoking status. Check for documented diabetic eye and foot exams and influenza and pneumococcal vaccinations.
+- **Clinical History** — Filter conditions by category and clinical status to distinguish diabetes complications from comorbidities and other diagnoses.
+- **Diabetes Management** — Review self-management plans, activities, and linked goals. Filter **Medication Orders** by status or select **Linked to Diabetes**.
+
+**What I added beyond the starter app**
+
+The [starter app](https://github.com/samoanGuy7/Smart-App) lets patients view and share their own International Patient Summary. I switched to a provider standalone launch with read-only `user/` scopes and built a directory from accessible `Condition` records coded with SNOMED CT `44054006`, regardless of clinical status.
+
+I built the three-tab dashboard to chart `Observation` results by date and flag orders linked to diabetes through `MedicationRequest.reasonCode` or `MedicationRequest.reasonReference`. **Back to Patient Directory** restores the search, filters, and page so clinicians can review another patient without repeating the search.
 
 ## Requirement 2: FHIR data retrieval and use
 
-GlycoAtlas reads synthetic records from the protected SMART Health IT R4 sandbox. [`smartRead()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L79) sends authorized GET requests through `client.request()`. The paths below are relative to the [FHIR base URL](#fhir-base-url). Wrapped lines within a request form one URL.
+GlycoAtlas retrieves synthetic records from the protected **SMART Health IT R4 sandbox**. [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L28) builds this FHIR base URL.
 
-- `{id}` is the selected patient’s `Patient.id`. `{practitionerId}` identifies the practitioner being read.
-- `{encodedPatientIds}` is a URL-encoded, comma-separated list of up to 30 distinct patient IDs.
-- `_elements` selects fields, `_format=json` requests JSON, and `_count` requests a page size. The app follows the server’s `next` links to retrieve additional pages.
+```text
+https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir
+```
+
+### FHIR resources and GET requests
+
+Each path is relative to the FHIR base URL. [`smartRead()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L79) sends authorized GET requests through `client.request()`. The app requests JSON with `_format=json`, specifies a page size with `_count`, and selects directory fields with `_elements`.
+
+- `{id}` is the selected patient’s FHIR logical ID (`Patient.id`).
+- `{encodedPatientIds}` is a URL-encoded list of up to 30 distinct patient IDs from matching conditions.
+- `{practitionerId}` identifies the signed-in clinician in the SMART session.
 
 <table>
 <thead>
@@ -51,138 +74,128 @@ GlycoAtlas reads synthetic records from the protected SMART Health IT R4 sandbox
 <tbody>
 <tr>
 <td>Practitioner</td>
-<td><code>Practitioner/{practitionerId}</code><br><code>?_format=json</code></td>
-<td>Shows the signed-in practitioner’s name in the account menu when available. A separate read can resolve a primary care provider.</td>
+<td><code>Practitioner/{practitionerId}?_format=json</code></td>
+<td>Displays the signed-in clinician’s name when the practitioner ID and read permission are available.</td>
 </tr>
 <tr>
 <td>Condition</td>
-<td><code>Condition?_count=100</code><br><code>&amp;_elements=subject%2Ccode</code><br><code>&amp;code=http%3A%2F%2Fsnomed.info</code><br><code>%2Fsct%7C44054006&amp;_format=json</code><br><br><code>Condition?patient={id}</code><br><code>&amp;_count=250&amp;_format=json</code></td>
-<td>Finds patients for the directory, then retrieves the selected patient’s diagnoses, clinical status, and dates.</td>
+<td><code>Condition?_count=100&amp;_elements=subject%2Ccode</code><br><code>&amp;code=http%3A%2F%2Fsnomed.info%2Fsct%7C44054006</code><br><code>&amp;_format=json</code><br><br><code>Condition?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>The first search defines the directory. The second supplies diagnoses, complications, comorbidities, and clinical status.</td>
 </tr>
 <tr>
 <td>Patient</td>
-<td><code>Patient?_id={encodedPatientIds}</code><br><code>&amp;_count=100</code><br><code>&amp;_elements=id%2Cname%2Cidentifier%2C</code><br><code>gender%2CbirthDate%2C</code><br><code>deceasedBoolean%2CdeceasedDateTime</code><br><code>&amp;_format=json</code></td>
-<td>Supplies names, identifiers, birth dates, gender, and death information for directory rows and filters.</td>
+<td><code>Patient?_id={encodedPatientIds}&amp;_count=100</code><br><code>&amp;_elements=id%2Cname%2Cidentifier%2Cgender%2C</code><br><code>birthDate%2CdeceasedBoolean%2CdeceasedDateTime</code><br><code>&amp;_format=json</code></td>
+<td>Populates patient directory rows and demographic filters.</td>
 </tr>
 <tr>
 <td>Observation</td>
-<td><code>Observation?patient={id}</code><br><code>&amp;_count=250&amp;_format=json</code></td>
-<td>Supplies lab results, vital signs, physical measurements, smoking status, and trends.</td>
+<td><code>Observation?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>Displays glycemic trends, blood pressure, kidney and lipid results, physical measurements, and smoking status.</td>
 </tr>
 <tr>
 <td>Procedure</td>
-<td><code>Procedure?patient={id}</code><br><code>&amp;_count=250&amp;_format=json</code></td>
-<td>Identifies the latest diabetic eye and foot exams using completed procedures and qualifying observations.</td>
+<td><code>Procedure?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>Checks completed procedures and qualifying observations for the latest recorded diabetic eye and foot exams.</td>
 </tr>
 <tr>
 <td>Immunization</td>
-<td><code>Immunization?patient={id}</code><br><code>&amp;_count=250&amp;_format=json</code></td>
-<td>Shows the latest completed influenza and pneumococcal vaccinations and available dates.</td>
+<td><code>Immunization?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>Shows the latest completed influenza and pneumococcal vaccinations and their recorded dates.</td>
 </tr>
 <tr>
 <td>MedicationRequest</td>
-<td><code>MedicationRequest?patient={id}</code><br><code>&amp;_count=250&amp;_format=json</code></td>
-<td>Shows medication orders, dosage instructions, order dates, status, and documented links to diabetes.</td>
+<td><code>MedicationRequest?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>Displays medication orders, dosage instructions, authored dates, status, and documented links to diabetes.</td>
 </tr>
 <tr>
 <td>CarePlan</td>
-<td><code>CarePlan?patient={id}</code><br><code>&amp;_count=250&amp;_format=json</code></td>
-<td>Selects diabetes self-management plans by category and shows recorded activities and their statuses.</td>
+<td><code>CarePlan?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>Identifies diabetes self-management plans by category and displays recorded activities and their statuses.</td>
 </tr>
 <tr>
 <td>Goal</td>
-<td><code>Goal?patient={id}</code><br><code>&amp;_count=250&amp;_format=json</code></td>
-<td>Displays linked goals and their lifecycle and achievement statuses when available.</td>
+<td><code>Goal?patient={id}&amp;_count=250&amp;_format=json</code></td>
+<td>Displays linked goals and their lifecycle and achievement statuses under the corresponding care plan.</td>
 </tr>
 </tbody>
 </table>
 
 ### How the resources relate
 
-1. **Build the directory.** [`loadPatients()`](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L157) searches `Condition` for SNOMED CT `44054006` (type 2 diabetes mellitus) regardless of clinical status. It extracts unique IDs from `Condition.subject.reference` and fetches patients in batches. If a batch fails or misses IDs, it scans patient pages and keeps only the matches. [`filtered()`](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L195) applies the demographic filters in the browser.
-2. **Open one record.** [`openPatient()`](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L230) passes the selected ID to the dashboard. [`start()`](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L522) reads `Patient/{id}?_format=json`, verifies the resource type and ID, and fills the patient header. It starts seven clinical searches in parallel using `patient={id}`.
-3. **Check each response.** [`collect()`](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L171) checks the resource type and patient reference in each search Bundle. It uses `Immunization.patient.reference` for vaccinations and `subject.reference` for the other six types. It removes duplicate resource IDs within each type.
-4. **Display a measurement.** [`observationRecords()`](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L247) extracts supported LOINC codes, values, units, and effective dates. [`metric()`](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L266) selects the newest eligible percentage with LOINC `4548-4` for Latest HbA1c. In the sandbox test, the card showed **2.77%** for Albertina Klocko. Recorded Measurements showed the same value for `2021-03-21`. Sandbox data can change.
-5. **Connect history and management.** [`conditionGroup()`](https://github.com/KhansaN12/Smart-App/blob/main/clinical.js#L180) groups conditions by code and description. [`medGroup()`](https://github.com/KhansaN12/Smart-App/blob/main/clinical.js#L203) checks `MedicationRequest.reasonCode` or a `reasonReference` to a diabetes diagnosis. [`renderManagement()`](https://github.com/KhansaN12/Smart-App/blob/main/clinical.js#L217) matches each `CarePlan.goal[].reference` to a `Goal.id`.
+**Patient directory.** [`loadPatients()`](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L157) searches `Condition` for SNOMED CT `44054006` (type 2 diabetes mellitus) regardless of clinical status. It extracts the patient ID from each `Condition.subject.reference` and retrieves matching `Patient` records by ID. Each patient appears once, even when several diagnoses match. If an ID search fails or misses records, the app scans patient pages and keeps only matching IDs. [`filtered()`](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L195) applies the demographic filters in the browser.
+
+**Patient dashboard.** Selecting **View** passes `Patient.id` to [`start()`](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L522), which verifies the response to `Patient/{id}` and starts seven searches in parallel. Each search uses `patient={id}`. [`collect()`](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L171) follows each Bundle’s `next` link and keeps only resources of the requested type that reference the selected patient. It checks `Immunization.patient.reference` for vaccinations and `subject.reference` for the other six types, then removes duplicate IDs within each type.
+
+**Clinical History and Diabetes Management.** [`conditionGroup()`](https://github.com/KhansaN12/Smart-App/blob/main/clinical.js#L180) groups diagnoses and complications. [`medGroup()`](https://github.com/KhansaN12/Smart-App/blob/main/clinical.js#L203) links orders to diabetes through a coded reason (`MedicationRequest.reasonCode`) or a reference to a diabetes diagnosis (`reasonReference`). [`renderManagement()`](https://github.com/KhansaN12/Smart-App/blob/main/clinical.js#L217) matches the ID in each `CarePlan.goal[].reference` to `Goal.id` so goals appear under the correct plan.
 
 ## Requirement 3: SMART workflow and settings
 
-GlycoAtlas loads the SMART JavaScript client [`fhirclient` 3.0.1](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L8) for the OAuth 2.0 authorization code flow with Proof Key for Code Exchange (PKCE). The sandbox handles practitioner sign-in and approval.
+GlycoAtlas uses the [SMART JavaScript client](https://docs.smarthealthit.org/client-js/) ([`fhirclient` 3.0.1](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L8)) for the OAuth 2.0 authorization code flow with Proof Key for Code Exchange (PKCE). The SMART Health IT R4 sandbox handles practitioner sign-in and approval. The library handles the redirects, code exchange, and authorized FHIR requests.
 
-### FHIR base URL
+**FHIR base URL (`iss`)**
 
 `https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir`
 
-### SMART configuration
-
-| Component | GlycoAtlas configuration |
+| Component | How GlycoAtlas implements it |
 | --- | --- |
-| Launch type | Provider standalone (sandbox option `2`). Selecting **Sign In** on [`health.html`](https://github.com/KhansaN12/Smart-App/blob/main/health.html#L12) opens `launch.html` outside an EHR. The app omits `launch/patient` because the clinician selects a patient after sign-in. |
-| FHIR server (`iss`) | [`launch.html`](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L28) encodes `launchOptions` and passes the resulting `sandboxIss` as `iss`. The library reads `{iss}/.well-known/smart-configuration` to discover the authorization and token endpoints. |
-| Client ID | `my_web_app` identifies GlycoAtlas to the sandbox authorization server. A client secret authenticates a confidential client. GlycoAtlas runs in the browser without a client secret. An access token grants temporary, scoped access to FHIR data. |
-| Scopes | [`launch.html`](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L38) requests two identity scopes and nine resource scopes. Each `user/Resource.read` scope requests read and search access within the clinician’s permissions. The server may grant fewer scopes than requested. |
-| Redirect URI | The library resolves [`redirectUri`](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L53) to `https://khansan12.github.io/Smart-App/index.html`. For a registered client, this must match the allowed redirect URI so the code reaches the intended application. |
-| Starting authorization | [`launch.html`](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L34) calls `FHIR.oauth2.authorize()` with `clientId`, `scope`, `redirectUri`, and `iss`. The library redirects the browser to the sandbox authorization endpoint. |
-| Completing authorization | In [`index.html`](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L237), `startDirectory()` calls [`requireSmart()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L44). Its call to [`FHIR.oauth2.ready()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L51) completes the code exchange or restores a saved session. |
+| Launch type | **Provider standalone** (sandbox option `2`). The clinician opens [health.html](https://github.com/KhansaN12/Smart-App/blob/main/health.html#L12) outside an EHR and selects **Sign In**. The app supplies the server URL and requests no `launch/patient` context. The clinician selects a patient from the directory after sign-in. |
+| FHIR server base URL (`iss`) | [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L28) encodes `launchOptions` to build `sandboxIss` and passes it as `iss`. The library reads `{iss}/.well-known/smart-configuration` to discover the authorization and token endpoints. |
+| Client ID | `my_web_app` identifies GlycoAtlas to the authorization server. A client secret authenticates a confidential client. GlycoAtlas is a browser-based public client and uses PKCE without a client secret. The access token temporarily authorizes FHIR requests within the granted permissions. |
+| Scopes | [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L38) requests two identity scopes and nine read-only resource scopes. Each `user/Resource.read` scope requests permission to read and search that resource across patients accessible to the signed-in clinician. The authorization server may grant fewer scopes than requested. |
+| Redirect URI | The library resolves the [configured redirect](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L53) (`index.html`) to `https://khansan12.github.io/Smart-App/index.html`. For a registered client, this URL must match the registered redirect URI so the authorization code reaches the intended app. |
+| Starting authorization | [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L34) calls `FHIR.oauth2.authorize()` with `clientId`, `scope`, `redirectUri`, and `iss` to redirect the browser to the sandbox authorization endpoint. |
+| Completing authorization | In [index.html](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L237), `startDirectory()` calls `requireSmart()` in [smart.js](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L51). This function calls `FHIR.oauth2.ready()` to complete the code exchange or restore an existing session. |
 
 ### Requested scopes
 
-`openid` requests an OpenID Connect ID token. `fhirUser` requests the clinician’s FHIR reference in that token.
+- `openid` requests an OpenID Connect ID token. `fhirUser` requests the signed-in clinician’s FHIR reference in that token.
+- `user/Practitioner.read` — Clinician name for the account menu.
+- `user/Patient.read` — Directory demographics and the patient header.
+- `user/Condition.read` — Diabetes cohort selection and clinical history.
+- `user/Observation.read` — Laboratory results, vital signs, and trends.
+- `user/Procedure.read` — Recorded eye and foot examinations.
+- `user/Immunization.read` — Influenza and pneumococcal vaccination records.
+- `user/MedicationRequest.read` — Medication orders and their documented reasons.
+- `user/CarePlan.read` — Diabetes self-management plans and activities.
+- `user/Goal.read` — Goals linked to those plans.
 
-| Read scope | Purpose |
-| --- | --- |
-| `user/Practitioner.read` | Signed-in clinician’s name and available primary care provider names |
-| `user/Patient.read` | Directory demographics and patient header |
-| `user/Condition.read` | Diabetes directory and clinical history |
-| `user/Observation.read` | Laboratory results, vital signs, trends, and smoking status |
-| `user/Procedure.read` | Eye and foot examinations |
-| `user/Immunization.read` | Influenza and pneumococcal vaccinations |
-| `user/MedicationRequest.read` | Medication orders and their documented reasons |
-| `user/CarePlan.read` | Diabetes self-management plans and activities |
-| `user/Goal.read` | Goals linked to each care plan |
+### From sign-in to the patient dashboard
 
-### From sign-in to an authorized request
-
-1. **Start sign-in.** `authorize()` saves a random `state` and a PKCE `code_verifier` in the browser session. It sends `state` and an S256 `code_challenge` derived from the verifier to the authorization server.
-2. **Return to the app.** After practitioner login and approval, the server redirects the browser to `index.html` with a one-time `code` and the original `state`.
-3. **Exchange the code.** `ready()` uses `state` to locate the saved session and sends the code and verifier to the token endpoint. The server checks the verifier against the challenge and issues an access token. The library saves the token response and returns an authorized client.
-4. **Read FHIR data.** [`requireSmart()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L52) checks for an access token, patient read access, and the expected sandbox URL. For each FHIR GET, [`client.request()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L82) adds the `Authorization: Bearer {access_token}` header. The dashboard reuses this session in the same tab when the clinician opens a patient.
+1. **Start sign-in.** When the clinician selects **Sign In**, `authorize()` saves a random `state` and a PKCE `code_verifier` in the browser session. It sends `state` and an S256 `code_challenge` derived from the verifier to the authorization server.
+2. **Approve access.** The clinician chooses a demo practitioner, selects **Login**, and reviews the requested permissions. After **Approve**, the server redirects the browser to `index.html` with a one-time authorization `code` and the original `state`.
+3. **Exchange the code.** `ready()` uses `state` to find the saved sign-in session. It sends the code and verifier to the token endpoint. The server checks the verifier against the challenge and returns an access token. The library saves the token response and returns an authorized FHIR client.
+4. **Load the directory.** [`requireSmart()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L52) checks for an access token, `Patient` read access, and the expected sandbox URL. [`loadPatients()`](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L165) searches `Condition` for diabetes diagnoses and retrieves matching `Patient` records. For each GET, [`smartRead()`](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L79) calls `client.request()`, which adds the `Authorization: Bearer {access_token}` header.
+5. **Open a patient.** Selecting [**View**](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L230) passes `Patient.id` to [patient.html](https://github.com/KhansaN12/Smart-App/blob/main/patient.html#L522). The dashboard reuses the authorized session in the same tab to retrieve that patient’s records.
 
 ## Requirement 4: Accurate and understandable information
 
-- The Recorded Measurements table lists each test, result, measurement date (`YYYY-MM-DD` when available), and status. The app rounds numeric results to at most two decimal places for display. Kidney and lipid comparisons pair results with the same LOINC code and unit.
-- Latest HbA1c shows *Loading…* during retrieval, **Not Recorded** when no eligible result is returned, and **Unavailable** if the observation request fails. For a missing lab value, Recorded Measurements can display `Observation.dataAbsentReason`, a field described in the [US Core lab profile](#references).
-- Recorded Conditions shows up to 20 rows per page. If a filter excludes all rows, the table displays “No matching records returned.” Clearing the filter restores the broader list.
-- Charts use dated numeric results with supported codes, units, and a status of `final`, `amended`, or `corrected`. Shading marks the [American Diabetes Association diagnostic thresholds](#references) for HbA1c (≥6.5%) and explicitly coded fasting plasma glucose (≥126 mg/dL). It does not establish a diagnosis or set an individual treatment goal.
-- Sandbox records can be incomplete. An eye exam marked *Not Recorded* may still have occurred. A medication order alone cannot confirm current use.
+- Recorded Measurements shows the test, result, measurement date, and status. Kidney and lipid comparisons pair results with the same LOINC code and unit.
+- For a missing lab value, the table can display the reason supplied in `Observation.dataAbsentReason`, a field described in the [US Core Laboratory Result Observation Profile](https://hl7.org/fhir/us/core/STU7/StructureDefinition-us-core-observation-lab.html).
+- Latest HbA1c shows *Loading…* during retrieval, **Not Recorded** when no eligible result is returned, and **Unavailable** if the request fails.
+- Recorded Conditions shows up to 20 rows per page. If a filter excludes all records, the table displays “No matching records returned.”
+- Charts use dated numeric results with supported LOINC codes, units, and a status of `final`, `amended`, or `corrected`. Shading marks diagnostic thresholds for HbA1c (≥6.5%) and coded fasting plasma glucose (≥126 mg/dL). It does not establish a diagnosis or an individual treatment goal.
+- **Record limitations.** The sandbox may return incomplete records. A diabetic eye exam marked *Not Recorded* may still have occurred. A medication order alone cannot confirm current use.
 
 ## Requirement 5: Responsible development
 
-- **Synthetic data.** GlycoAtlas uses synthetic patient records from the SMART Health IT R4 sandbox for educational purposes only.
-- **Secret protection.** The sandbox handles passwords. The public client has no client secret, and the GitHub source contains no embedded passwords or access tokens. `fhirclient` stores the token response in the tab’s `sessionStorage`. [Sign Out](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L25) clears the local session. The demo recording does not show passwords, authorization codes, or access tokens. To protect these values, keep the address bar and developer tools out of captures.
-- **Limitations.** GlycoAtlas can read and search only the FHIR records the server authorizes for the clinician. It cannot create, update, delete, or export records. The directory requires SNOMED CT `44054006`, so it misses patients identified only by other diabetes codes.
+- **Synthetic data.** GlycoAtlas uses only synthetic patient records from the SMART Health IT R4 sandbox. It is for educational use only.
+- **Secret protection.** The sandbox handles sign-in, so GlycoAtlas never receives the clinician’s password. The app uses the public client ID `my_web_app` without a client secret. The GitHub source contains no embedded passwords or access tokens. `fhirclient` stores the token response in the tab’s `sessionStorage`. [Sign Out](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L25) clears the local session. The demo recording does not show passwords, authorization codes, or access tokens, and neither do the screenshots.
+- **Limitations.** GlycoAtlas uses [read-only FHIR requests](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L79) within the clinician’s granted permissions. It cannot create, update, delete, or export records. The [directory search](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L162) requires SNOMED CT `44054006` (type 2 diabetes mellitus), so it misses patients whose diabetes is recorded only under other codes.
 
 ## Requirement 6: Not applicable
 
-GlycoAtlas is clinician-facing. It has no patient-facing International Patient Summary, SMART Health Link, or QR code sharing workflow.
+GlycoAtlas is clinician-facing and does not include a patient-facing IPS, SMART Health Link or QR sharing workflow.
 
-## Project files
+## Source structure
 
 | File | Purpose |
 | --- | --- |
-| [`health.html`](health.html) | Clinician sign-in page and hosting check |
-| [`launch.html`](launch.html) | Sandbox settings and SMART authorization |
-| [`smart.js`](smart.js) | Session validation, authorized FHIR requests, account menu, and sign-out |
-| [`index.html`](index.html) | OAuth redirect, patient directory, and demographic filters |
-| [`patient.html`](patient.html) | Patient header, clinical searches, measurement processing, and charts |
-| [`clinical.js`](clinical.js) | Laboratory comparisons, preventive care, condition groups, medication links, and care plans |
-| [`ui.js`](ui.js) | Shared interface icons |
-| [`design.css`](design.css) | Shared styles and responsive layout |
-| [`.nojekyll`](.nojekyll) | Disables Jekyll processing on GitHub Pages |
+| `launch.html` | Clinician SMART configuration and authorization |
+| `index.html` | Authenticated diabetes directory and filters |
+| `patient.html` | Selected patient dashboard and clinical data retrieval |
+| `smart.js` | Shared SMART session validation and FHIR request wrapper |
+| `clinical.js` | Clinical data processing, monitoring, care plans and goals |
+| `ui.js` | Shared interface icons |
+| `design.css` | Visual design and responsive layout |
+| `health.html` and `.nojekyll` | Clinician sign-in landing, static hosting check and GitHub Pages configuration |
 
-## References
-
-- **FHIR requests and lab results.** HL7 International. [FHIR R4 search](https://hl7.org/fhir/R4/search.html) and [US Core Laboratory Result Observation Profile, version 7.0.0](https://hl7.org/fhir/us/core/STU7/StructureDefinition-us-core-observation-lab.html).
-- **Launch and authorization.** HL7 International. [SMART App Launch](https://hl7.org/fhir/smart-app-launch/app-launch.html) and [SMART v1 scope syntax](https://hl7.org/fhir/smart-app-launch/1.0.0/scopes-and-launch-context/index.html). SMART Health IT. [JavaScript client documentation](https://docs.smarthealthit.org/client-js/).
-- **Clinical codes.** SNOMED International. [Type 2 diabetes mellitus, 44054006](https://docs.snomed.org/implementation-guides/gps-implementation-guide/global-patient-set-content). Regenstrief Institute. [Hemoglobin A1c, LOINC 4548-4](https://loinc.org/4548-4/).
-- **Chart thresholds.** American Diabetes Association. [Diabetes Diagnosis & Tests](https://diabetes.org/about-diabetes/diagnosis).
