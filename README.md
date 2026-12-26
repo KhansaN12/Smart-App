@@ -178,10 +178,9 @@ GlycoAtlas uses the [SMART JavaScript client](https://docs.smarthealthit.org/cli
 
 ## Requirement 5: Responsible development
 
-- **Synthetic data:** Only the SMART Health IT R4 educational sandbox is supported. The app is not intended for real patient care.
-- **Secret protection:** The public demo client ID and redirect URI are not secrets. OAuth credentials and tokens are not hard-coded, committed, displayed in the UI, logged, or included in submitted materials. The SDK manages session state in browser session storage; requests use the authorized sandbox. Use the account menu to sign out when finished; close the browser tab to end the tab session. Do not show browser developer tools or OAuth callback URLs containing token or code parameters in the recording.
-- **Permissions:** Read-only scopes; no writing to FHIR and no forwarding clinical data to external services. Server authorization remains authoritative.
-- **Limitations:** Exact-code cohort rather than complete diabetes registry; the availability and quality of synthetic data vary; the interface does not calculate diagnoses, individualized goals, medication adherence or clinical recommendations. Optional primary care references can be displayed when the source includes a name or the necessary read permission is available. Production use would require a registered client, additional security, privacy, accessibility and clinical safety validation.
+- **Synthetic data.** GlycoAtlas uses only synthetic patient records from the SMART Health IT R4 sandbox. Do not use it for patient care.
+- **Secret protection.** The sandbox handles passwords. GlycoAtlas uses the public client ID `my_web_app` without a client secret. The source code on GitHub contains no embedded passwords or access tokens. `fhirclient` stores the token response in the browser tab’s `sessionStorage`. [Sign Out](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L25) clears the local SMART session. For screenshots and recordings, hide the address bar and developer tools to keep OAuth codes and tokens private. Never show passwords.
+- **Limitations.** GlycoAtlas can read and search only the FHIR resources the server authorizes for the clinician. It cannot create, update, or delete records. The [patient directory](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L162) searches for SNOMED CT `44054006` (type 2 diabetes mellitus), so it can miss patients whose diabetes is documented under other codes.
 
 ## Requirement 6: Not applicable
 
