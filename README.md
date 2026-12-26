@@ -169,12 +169,12 @@ GlycoAtlas uses the [SMART JavaScript client](https://docs.smarthealthit.org/cli
 
 ## Requirement 4: Accurate and understandable information
 
-- **Reviewing results.** Clinicians can compare **Latest** and **Previous** kidney and lipid results with the same LOINC code and unit. **Recorded Measurements** lists each result, measurement date, and status. Numeric results display up to two decimal places.
-- **Missing information.** **Not Recorded** for a diabetic eye exam means the app found no qualifying record. The exam may still have taken place.
-- **Loading and errors.** **Latest HbA1c** shows **Loading…** during retrieval, **Not Recorded** if no eligible result is returned, and **Unavailable** if the observation request fails.
-- **Filtered results.** If a condition filter excludes every row, **Recorded Conditions** shows “No matching records returned.” Clinicians can use **Previous** and **Next** to review up to 20 records per page.
-- **Chart limits.** Trends use dated numeric results with supported codes, recorded units, and a status of `final`, `amended`, or `corrected`. Shading marks diagnostic thresholds for HbA1c (≥6.5%) and explicitly coded fasting plasma glucose (≥126 mg/dL). It neither establishes a diagnosis nor defines an individual treatment goal.
-- **Record limitations.** Synthetic sandbox records may be incomplete or outdated. A prescription listed under **Medication Orders** does not confirm that the patient takes the medication.
+- Recorded Measurements shows the test, result, measurement date, and status. Kidney and lipid comparisons pair results with the same LOINC code and unit.
+- For a missing lab value, the table can display the reason supplied in `Observation.dataAbsentReason`, a field described in the [US Core Laboratory Result Observation Profile](https://hl7.org/fhir/us/core/STU7/StructureDefinition-us-core-observation-lab.html).
+- Latest HbA1c shows *Loading…* during retrieval, **Not Recorded** when no eligible result is returned, and **Unavailable** if the request fails.
+- Recorded Conditions shows up to 20 rows per page. If a filter excludes all records, the table displays “No matching records returned.”
+- Charts use dated numeric results with supported LOINC codes, units, and a status of `final`, `amended`, or `corrected`. Shading marks diagnostic thresholds for HbA1c (≥6.5%) and coded fasting plasma glucose (≥126 mg/dL). It does not establish a diagnosis or an individual treatment goal.
+- **Record limitations.** The sandbox may return incomplete records. A diabetic eye exam marked *Not Recorded* may still have occurred. A medication order alone cannot confirm current use.
 
 ## Requirement 5: Responsible development
 
