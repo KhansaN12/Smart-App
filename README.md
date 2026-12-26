@@ -53,11 +53,7 @@ I built the three-tab dashboard to chart `Observation` results by date and flag 
 
 ## Requirement 2: FHIR data retrieval and use
 
-GlycoAtlas retrieves synthetic records from the protected **SMART Health IT R4 sandbox**. [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L51) builds this FHIR base URL.
-
-```text
-https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir
-```
+**Sandbox:** `https://launch.smarthealthit.org/v/r4/sim/…/fhir` (SMART Health IT R4, synthetic data).
 
 ### FHIR resources and GET requests
 
@@ -132,14 +128,10 @@ Each path is relative to the FHIR base URL. [`smartRead()`](https://github.com/K
 
 GlycoAtlas uses the [SMART JavaScript client](https://docs.smarthealthit.org/client-js/) ([`fhirclient` 3.0.1](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L8)) for the OAuth 2.0 authorization code flow with Proof Key for Code Exchange (PKCE). The SMART Health IT R4 sandbox handles practitioner sign-in and approval. The library handles the redirects, code exchange, and authorized FHIR requests.
 
-**FHIR base URL (`iss`)**
-
-`https://launch.smarthealthit.org/v/r4/sim/WzIsIiIsIiIsIkFVVE8iLDAsMCwwLCIiLCIiLCIiLCIiLCIiLCIiLCIiLDAsMSwiIl0/fhir`
-
 | Component | How GlycoAtlas implements it |
 | --- | --- |
 | Launch type | **Provider standalone** (sandbox option `2`). The clinician opens [health.html](https://github.com/KhansaN12/Smart-App/blob/main/health.html#L35) outside an EHR and selects **Sign In**. The app supplies the server URL and requests no `launch/patient` context. The clinician selects a patient from the directory after sign-in. |
-| FHIR server base URL (`iss`) | [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L51) encodes `launchOptions` to build `sandboxIss` and passes it as `iss`. The library reads `{iss}/.well-known/smart-configuration` to discover the authorization and token endpoints. |
+| FHIR server base URL (`iss`) | [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L51) builds `sandboxIss` as `https://launch.smarthealthit.org/v/r4/sim/{encoded launchOptions}/fhir` and passes it as `iss`. The SMART library reads `{iss}/.well-known/smart-configuration` to discover the authorization and token endpoints. |
 | Client ID | `my_web_app` identifies GlycoAtlas to the authorization server. A client secret authenticates a confidential client. GlycoAtlas is a browser-based public client and uses PKCE without a client secret. The access token temporarily authorizes FHIR requests within the granted permissions. |
 | Scopes | [launch.html](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L65) requests two identity scopes and nine read-only resource scopes. Each `user/Resource.read` scope requests permission to read and search that resource across patients accessible to the signed-in clinician. The authorization server may grant fewer scopes than requested. |
 | Redirect URI | The library resolves the [configured redirect](https://github.com/KhansaN12/Smart-App/blob/main/launch.html#L80) (`index.html`) to `https://khansan12.github.io/Smart-App/index.html`. For a registered client, this URL must match the registered redirect URI so the authorization code reaches the intended app. |
