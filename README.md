@@ -178,9 +178,9 @@ GlycoAtlas uses the [SMART JavaScript client](https://docs.smarthealthit.org/cli
 
 ## Requirement 5: Responsible development
 
-- **Synthetic data.** GlycoAtlas uses only synthetic patient records from the SMART Health IT R4 sandbox. Do not use it for patient care.
-- **Secret protection.** The sandbox handles passwords. GlycoAtlas uses the public client ID `my_web_app` without a client secret. The source code on GitHub contains no embedded passwords or access tokens. `fhirclient` stores the token response in the browser tab’s `sessionStorage`. [Sign Out](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L25) clears the local SMART session. For screenshots and recordings, hide the address bar and developer tools to keep OAuth codes and tokens private. Never show passwords.
-- **Limitations.** GlycoAtlas can read and search only the FHIR resources the server authorizes for the clinician. It cannot create, update, or delete records. The [patient directory](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L162) searches for SNOMED CT `44054006` (type 2 diabetes mellitus), so it can miss patients whose diabetes is documented under other codes.
+- **Synthetic data.** GlycoAtlas uses only synthetic patient records from the SMART Health IT R4 sandbox. It is for educational use only.
+- **Secret protection.** The sandbox handles sign-in, so GlycoAtlas never receives the clinician’s password. The app uses the public client ID `my_web_app` without a client secret. The GitHub source contains no embedded passwords or access tokens. `fhirclient` stores the token response in the tab’s `sessionStorage`. [Sign Out](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L25) clears the local session. For recordings and screenshots, keep passwords masked, the address bar hidden, and developer tools closed to exclude authorization codes and tokens.
+- **Limitations.** GlycoAtlas uses [read-only FHIR requests](https://github.com/KhansaN12/Smart-App/blob/main/smart.js#L79) within the clinician’s granted permissions. It cannot create, update, delete, or export records. The [directory search](https://github.com/KhansaN12/Smart-App/blob/main/index.html#L162) requires SNOMED CT `44054006` (type 2 diabetes mellitus), so it misses patients whose diabetes is recorded only under other codes.
 
 ## Requirement 6: Not applicable
 
